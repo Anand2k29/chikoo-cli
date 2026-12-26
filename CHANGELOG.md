@@ -5,6 +5,18 @@ All notable changes to **Chikoo CLI** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.1] - 2026-12-26
+
+### Added
+- Automatically install **`yt-dlp[default]`** (including `yt-dlp-ejs`) and **`imageio-ffmpeg`** so FFmpeg merging (1080p+/4K MP4) and MP3 conversion work out of the box with just `pip install chikoo-cli`.
+- `detect_ffmpeg()` prefers system `ffmpeg` on `PATH` and seamlessly falls back to `imageio-ffmpeg`'s bundled binary.
+- Custom README banner, animated demo GIF, and `CONTRIBUTING.md`.
+
+### Fixed
+- Fixed `"Requested format is not available"` being misclassified as *"video unavailable, removed, or restricted in your region"*.
+- Removed duplicate menu numbering (`1) 1.`) in Questionary prompts.
+- Only ask `"Open destination folder?"` when at least one download completed.
+
 ## [0.1.0] - 2026-12-26
 
 ### Added

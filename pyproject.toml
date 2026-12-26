@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "chikoo-cli"
-version = "0.1.0"
+version = "0.1.1"
 description = "Sweetly simple video & playlist downloads — an animated, keyboard-first terminal CLI powered by yt-dlp."
 readme = "README.md"
 license = "MIT"
@@ -40,7 +40,8 @@ classifiers = [
     "Topic :: Utilities",
 ]
 dependencies = [
-    "yt-dlp>=2024.10.0",
+    "yt-dlp[default]>=2024.10.0",
+    "imageio-ffmpeg>=0.5.1",
     "rich>=13.7.0",
     "questionary>=2.0.1",
     "platformdirs>=4.2.0",

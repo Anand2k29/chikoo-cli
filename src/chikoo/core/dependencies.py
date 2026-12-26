@@ -85,6 +85,26 @@ def js_runtime_install_hint() -> str:
     return "Install Deno (deno.land) or Node.js LTS from your OS package manager"
 
 
+def detect_ffmpeg() -> tuple[str | None, str]:
+    """Return `(ffmpeg_executable_path, source_label)`.
+
+    Prefers a system `ffmpeg` on PATH; falls back seamlessly to the wheel-bundled
+    binary provided by `imageio-ffmpeg` so users need zero manual setup.
+    """
+    system_ffmpeg = shutil.which("ffmpeg")
+    if system_ffmpeg:
+        return system_ffmpeg, "system"
+    try:
+        import imageio_ffmpeg
+
+        bundled = imageio_ffmpeg.get_ffmpeg_exe()
+        if bundled:
+            return bundled, "bundled (imageio-ffmpeg)"
+    except Exception:
+        pass
+    return None, ""
+
+
 def detect_js_runtime() -> tuple[str | None, str | None]:
     """Detect the first available JS runtime supported by yt-dlp."""
     for candidate in ("deno", "node", "bun"):
@@ -123,12 +143,13 @@ def check_dependencies() -> DependencyReport:
         )
     )
 
-    ffmpeg_path = shutil.which("ffmpeg")
+    ffmpeg_path, ffmpeg_source = detect_ffmpeg()
     statuses.append(
         DependencyStatus(
             name="FFmpeg",
             required=False,
             installed=bool(ffmpeg_path),
+            version=ffmpeg_source,
             location=ffmpeg_path or "",
             purpose="Merges high-resolution streams & converts audio to MP3.",
             install_hint=ffmpeg_install_hint(),

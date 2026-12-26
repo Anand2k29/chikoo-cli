@@ -74,6 +74,9 @@ def test_scrub_secrets_and_friendly_errors() -> None:
 
     msg = friendly_error_message(RuntimeError("ERROR: Private video"))
     assert "private" in msg.lower()
+    fmt_msg = friendly_error_message(RuntimeError("ERROR: Requested format is not available. Use --list-formats"))
+    assert "ffmpeg" in fmt_msg.lower()
+    assert "restricted in your region" not in fmt_msg.lower()
     debug_msg = friendly_error_message(RuntimeError("HTTP Error 403 token=xyz"), debug=True)
     assert "[debug]" in debug_msg
     assert "xyz" not in debug_msg

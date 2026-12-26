@@ -61,7 +61,7 @@ def select_numbered(
 
     choices = []
     for opt in options:
-        display = f"{opt.key}. {opt.label}"
+        display = opt.label
         if opt.description:
             display = f"{display}  ({opt.description})"
         shortcut = opt.key if len(opt.key) == 1 and opt.key.isalnum() else None

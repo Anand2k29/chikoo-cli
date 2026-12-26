@@ -138,12 +138,17 @@ pip install chikoo-cli
 chikoo
 ```
 
-> **Windows tip:** if `pip` or `chikoo` is "not recognized", run:
+> **Windows tip:** if `pip` warns that `Scripts` is *"not on PATH"* (so `chikoo` is "not recognized"), run:
 > ```powershell
-> py -m pip install chikoo-cli
-> py -m chikoo
+> py -m chikoo --setup-path
 > ```
-> Like isolated installs? `pipx install chikoo-cli` works too.
+> It asks for your confirmation and adds Python's `Scripts` folder to your **User PATH** so `chikoo` works in every new terminal. (Or just run `py -m chikoo` anytime — and `pipx install chikoo-cli` handles `PATH` automatically too.)
+
+### Updating Chikoo
+```bash
+pip install --upgrade chikoo-cli
+```
+*(Windows: `py -m pip install --upgrade chikoo-cli` · pipx: `pipx upgrade chikoo-cli`)*
 
 <details>
 <summary><b>Option 2 — Install from source (for contributors)</b></summary>
@@ -226,13 +231,11 @@ chikoo
 
 ## Optional External Tools
 
-Chikoo installs all Python dependencies automatically. Open menu **`6` (Settings & dependency check)** to see what is already installed on your machine:
+Chikoo automatically installs its Python dependencies — including **`yt-dlp[default]`** (with `yt-dlp-ejs`) and a **bundled FFmpeg binary** via `imageio-ffmpeg` — so merging 1080p+/4K MP4 and MP3 conversion work **out of the box** with just `pip install chikoo-cli`!
 
-- **FFmpeg & FFprobe** — needed for merging high-resolution streams (e.g. 1080p/4K MP4) and MP3 conversion:
-  - **Windows:** `winget install Gyan.FFmpeg`
-  - **macOS:** `brew install ffmpeg`
-  - **Linux:** `sudo apt install ffmpeg` *(Debian/Ubuntu)* or `sudo dnf install ffmpeg` *(Fedora)*
-- **`yt-dlp-ejs` & a JS runtime (Deno / Node.js / Bun)** — recommended for current YouTube extraction support. See [docs/dependencies.md](docs/dependencies.md).
+Open menu **`6` (Settings & dependency check)** anytime to see what's detected:
+- **FFmpeg** — auto-detected from your system `PATH` first, or falls back to the wheel-bundled `imageio-ffmpeg` binary automatically.
+- **JS runtime (Deno / Node.js / Bun)** — optional; recommended on some systems for current YouTube extraction support. See [docs/dependencies.md](docs/dependencies.md).
 
 ---
 

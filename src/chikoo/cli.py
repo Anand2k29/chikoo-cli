@@ -23,8 +23,11 @@ from chikoo.core.options import (
     validate_url,
 )
 from chikoo.platform.os_helpers import (
+    add_dir_to_windows_user_path,
     default_downloads_dir,
     ensure_directory,
+    find_user_scripts_dir,
+    is_dir_on_path,
     open_directory,
     pick_directory,
     should_animate,
@@ -72,6 +75,11 @@ def build_parser() -> argparse.ArgumentParser:
         "--debug",
         action="store_true",
         help="Show scrubbed technical details when errors occur.",
+    )
+    parser.add_argument(
+        "--setup-path",
+        action="store_true",
+        help="Help add Python's Scripts folder to your Windows User PATH (asks first).",
     )
     return parser
 
@@ -439,7 +447,8 @@ class ChikooApp:
             self.console.print(Panel("\n".join(lines), border_style="chikoo.warn"))
 
         if (
-            output_dir.exists()
+            result.completed_count > 0
+            and output_dir.exists()
             and ask_confirm("Open destination folder?", default=False, use_color=self.use_color)
             and not open_directory(output_dir)
         ):
@@ -876,6 +885,27 @@ def main(argv: list[str] | None = None) -> int:
     """Console entry point for `chikoo` and `python -m chikoo`."""
     parser = build_parser()
     args = parser.parse_args(argv)
+    if args.setup_path:
+        scripts_dir = find_user_scripts_dir()
+        if scripts_dir is None:
+            print("Could not locate Python's Scripts directory.")
+            return 1
+        if is_dir_on_path(scripts_dir):
+            print(f"'{scripts_dir}' is already on your PATH. You can run: chikoo")
+            return 0
+        print(f"Chikoo scripts folder: {scripts_dir}")
+        try:
+            answer = input("Add this folder to your Windows User PATH? [y/N]: ").strip().lower()
+        except (EOFError, KeyboardInterrupt):
+            print("\nCancelled.")
+            return 1
+        if answer not in {"y", "yes"}:
+            print("Cancelled. You can always run: py -m chikoo")
+            return 0
+        ok, message = add_dir_to_windows_user_path(scripts_dir)
+        print(message)
+        return 0 if ok else 1
+
     app = ChikooApp(
         no_animation=args.no_animation,
         no_color=args.no_color,

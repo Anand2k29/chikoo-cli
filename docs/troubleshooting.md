@@ -1,8 +1,10 @@
 # Troubleshooting — Chikoo CLI
 
 ## `chikoo` command is not recognized
-- Confirm your virtual environment is activated, or run `python -m chikoo`.
-- On Windows, ensure Python's `Scripts` folder is on your `PATH`.
+- If `pip` printed `WARNING: The script chikoo.exe is installed in '...\\Scripts' which is not on PATH`, run **`py -m chikoo --setup-path`** (asks confirmation before updating your Windows User PATH), then open a new terminal and run `chikoo`.
+- You can also always run **`py -m chikoo`** (or `python -m chikoo`) right away without changing PATH.
+- Alternatively, install via `pipx install chikoo-cli` (sets up PATH automatically).
+- If using a virtual environment, make sure it is activated first.
 
 ## MP3 option says FFmpeg is not detected
 - Install FFmpeg (see [dependencies.md](dependencies.md)), then restart your terminal so `PATH` refreshes.

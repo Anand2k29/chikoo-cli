@@ -181,6 +181,72 @@ def pick_directory(
                 root.destroy()
 
 
+def find_user_scripts_dir() -> Path | None:
+    """Locate the directory containing `chikoo.exe` (or Python's user Scripts dir)."""
+    import sysconfig
+
+    candidates: list[Path] = []
+    for scheme in ("nt_user", None):
+        try:
+            raw = sysconfig.get_path("scripts", scheme) if scheme else sysconfig.get_path("scripts")
+        except Exception:
+            raw = None
+        if raw:
+            candidates.append(Path(raw))
+
+    exe_name = "chikoo.exe" if is_windows() else "chikoo"
+    for cand in candidates:
+        if (cand / exe_name).exists():
+            return cand
+    return candidates[0] if candidates else None
+
+
+def is_dir_on_path(directory: Path) -> bool:
+    """Return True if `directory` is already listed on the current PATH."""
+    target = str(directory.resolve(strict=False)).rstrip("\\/").lower()
+    for entry in os.environ.get("PATH", "").split(os.pathsep):
+        if entry.strip().rstrip("\\/").lower() == target:
+            return True
+    return False
+
+
+def add_dir_to_windows_user_path(directory: Path) -> tuple[bool, str]:
+    """Safely add a directory to the Windows User PATH (HKCU\\Environment).
+
+    Never modifies System PATH. Returns `(success, message)`.
+    """
+    if not is_windows():
+        return False, f"Automatic PATH setup is Windows-only. Add '{directory}' to your shell profile."
+
+    import ctypes
+    import winreg
+
+    target = str(directory.resolve(strict=False))
+    try:
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, "Environment", 0, winreg.KEY_READ | winreg.KEY_WRITE) as key:
+            try:
+                current_val, reg_type = winreg.QueryValueEx(key, "Path")
+            except FileNotFoundError:
+                current_val, reg_type = "", winreg.REG_EXPAND_SZ
+
+            parts = [p.strip() for p in str(current_val).split(";") if p.strip()]
+            if any(p.rstrip("\\/").lower() == target.rstrip("\\/").lower() for p in parts):
+                return True, f"'{target}' is already in your Windows User PATH."
+
+            parts.append(target)
+            new_val = ";".join(parts)
+            winreg.SetValueEx(key, "Path", 0, reg_type, new_val)
+
+        # Notify open apps/Explorer that environment variables changed
+        with contextlib.suppress(Exception):
+            ctypes.windll.user32.SendMessageTimeoutW(
+                0xFFFF, 0x001A, 0, "Environment", 0x0002, 5000, ctypes.byref(ctypes.c_ulong())
+            )
+        return True, f"Added '{target}' to your Windows User PATH. Open a new terminal and run: chikoo"
+    except OSError as exc:
+        return False, f"Could not update User PATH: {exc}"
+
+
 def open_directory(path: Path) -> bool:
     """Open a directory in the OS file manager without using a shell string.
 

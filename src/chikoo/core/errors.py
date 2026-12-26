@@ -77,7 +77,12 @@ def friendly_error_message(exc: BaseException, *, debug: bool = False) -> str:
         )
     elif "drm" in lower or "encrypted" in lower:
         advice = "This media appears DRM-protected. Chikoo cannot bypass DRM."
-    elif "video unavailable" in lower or "not available" in lower:
+    elif "requested format is not available" in lower or "format is not available" in lower:
+        advice = (
+            "The selected quality/format is not available as a single pre-merged stream. "
+            "Install FFmpeg (option 6) to merge streams, or try 'Best available'."
+        )
+    elif "video unavailable" in lower or "this video is not available" in lower:
         advice = "This video is unavailable, removed, or restricted in your region."
     elif "unsupported url" in lower:
         advice = "This URL is not supported by the current yt-dlp extractors."
