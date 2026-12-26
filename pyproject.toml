@@ -1,0 +1,86 @@
+[build-system]
+requires = ["setuptools>=77.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "chikoo-cli"
+version = "0.1.0"
+description = "Sweetly simple video & playlist downloads — an animated, keyboard-first terminal CLI powered by yt-dlp."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+authors = [
+    { name = "Chikoo CLI Contributors" }
+]
+keywords = [
+    "cli",
+    "terminal",
+    "video",
+    "playlist",
+    "audio",
+    "mp3",
+    "yt-dlp",
+    "downloader",
+    "rich",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: End Users/Desktop",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Multimedia :: Sound/Audio",
+    "Topic :: Multimedia :: Video",
+    "Topic :: Terminals",
+    "Topic :: Utilities",
+]
+dependencies = [
+    "yt-dlp>=2024.10.0",
+    "rich>=13.7.0",
+    "questionary>=2.0.1",
+    "platformdirs>=4.2.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "ruff>=0.6.0",
+    "build>=1.2.0",
+    "twine>=5.1.0",
+]
+
+[project.scripts]
+chikoo = "chikoo.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/OWNER/chikoo-cli"
+Repository = "https://github.com/OWNER/chikoo-cli"
+Issues = "https://github.com/OWNER/chikoo-cli/issues"
+Changelog = "https://github.com/OWNER/chikoo-cli/blob/main/CHANGELOG.md"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+target-version = "py310"
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+ignore = ["E501"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-m 'not integration'"
+markers = [
+    "integration: opt-in tests that require network access and user-provided URLs",
+]

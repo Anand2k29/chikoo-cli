@@ -1,0 +1,142 @@
+"""Reusable Rich display panels and tables for Chikoo screens."""
+
+from __future__ import annotations
+
+from rich import box
+from rich.console import Console
+from rich.markup import escape as markup_escape
+from rich.panel import Panel
+from rich.table import Table
+
+from chikoo.core.dependencies import DependencyReport
+from chikoo.core.metadata import MediaPreview, format_duration
+from chikoo.core.options import DownloadOptions, format_selector_note
+from chikoo.storage.history import DownloadJob
+from chikoo.ui.prompts import NAV_FOOTER
+
+
+def render_footer(console: Console) -> None:
+    """Print the consistent keyboard navigation footer."""
+    console.print(f"[chikoo.muted]{NAV_FOOTER}[/chikoo.muted]")
+
+
+def render_dependency_table(console: Console, report: DependencyReport) -> None:
+    """Display dependency check statuses clearly."""
+    table = Table(
+        title="Dependency Health Check",
+        box=box.ROUNDED,
+        border_style="chikoo.border",
+        header_style="chikoo.title",
+        show_lines=False,
+    )
+    table.add_column("Component", style="chikoo.text", no_wrap=True)
+    table.add_column("Status", no_wrap=True)
+    table.add_column("Details", style="chikoo.muted")
+    table.add_column("Purpose", style="chikoo.text")
+
+    for item in report.statuses:
+        if item.installed:
+            status_cell = "[chikoo.ok]OK[/chikoo.ok]"
+        elif item.required:
+            status_cell = "[chikoo.error]MISSING[/chikoo.error]"
+        else:
+            status_cell = "[chikoo.warn]OPTIONAL[/chikoo.warn]"
+        details = markup_escape(item.version or item.location or item.install_hint)
+        table.add_row(item.name, status_cell, details, markup_escape(item.purpose))
+
+    console.print(table)
+
+
+def render_preview_panel(console: Console, preview: MediaPreview) -> None:
+    """Show metadata preview before asking download options."""
+    lines = [
+        f"[chikoo.title]Title:[/chikoo.title] [chikoo.text]{preview.title}[/chikoo.text]",
+        f"[chikoo.title]Source:[/chikoo.title] {preview.site}",
+    ]
+    if preview.uploader:
+        lines.append(f"[chikoo.title]Channel:[/chikoo.title] {preview.uploader}")
+    if preview.is_playlist:
+        lines.append(f"[chikoo.title]Type:[/chikoo.title] Playlist ({preview.item_count} items detected)")
+    else:
+        lines.append(
+            f"[chikoo.title]Duration:[/chikoo.title] {format_duration(preview.duration_seconds)}"
+        )
+        if preview.available_heights:
+            heights_text = ", ".join(f"{h}p" for h in preview.available_heights[-6:])
+            lines.append(f"[chikoo.title]Detected resolutions:[/chikoo.title] {heights_text}")
+    console.print(
+        Panel(
+            "\n".join(lines),
+            title="Media Preview",
+            border_style="chikoo.border",
+            padding=(0, 2),
+        )
+    )
+
+
+def render_job_confirmation(
+    console: Console,
+    *,
+    label: str,
+    url_or_count: str,
+    options: DownloadOptions,
+) -> None:
+    """Show final download plan summary before requesting user confirmation."""
+    mode = f"Audio MP3 ({options.audio_bitrate} kbps)" if options.audio_only else f"{options.quality} / {options.container.upper()}"
+    lines = [
+        f"[chikoo.title]Task:[/chikoo.title] {label}",
+        f"[chikoo.title]Target:[/chikoo.title] {url_or_count}",
+        f"[chikoo.title]Format:[/chikoo.title] {mode}",
+        f"[chikoo.title]Destination:[/chikoo.title] {options.output_dir}",
+        f"[chikoo.title]Skip existing:[/chikoo.title] {'Yes' if options.skip_existing else 'No'}",
+        f"[chikoo.title]Note:[/chikoo.title] [chikoo.muted]{format_selector_note(options)}[/chikoo.muted]",
+    ]
+    if options.is_playlist:
+        lines.append(
+            f"[chikoo.title]Numbering:[/chikoo.title] {options.numbering_style}  •  "
+            f"Playlist folder: {'Yes' if options.playlist_subfolder else 'No'}"
+        )
+    console.print(
+        Panel(
+            "\n".join(lines),
+            title="Confirm Download Plan",
+            border_style="chikoo.warn",
+            padding=(0, 2),
+        )
+    )
+
+
+def render_history_table(console: Console, jobs: list[DownloadJob]) -> None:
+    """Render recent jobs in a clean numbered table."""
+    table = Table(
+        title="Recent Downloads",
+        box=box.ROUNDED,
+        border_style="chikoo.border",
+        header_style="chikoo.title",
+    )
+    table.add_column("#", style="chikoo.key", no_wrap=True)
+    table.add_column("Title", style="chikoo.text")
+    table.add_column("Type", style="chikoo.muted", no_wrap=True)
+    table.add_column("Status", no_wrap=True)
+    table.add_column("OK/Fail", style="chikoo.muted", no_wrap=True)
+    table.add_column("Updated", style="chikoo.muted", no_wrap=True)
+
+    for idx, job in enumerate(jobs, start=1):
+        status_style = {
+            "completed": "chikoo.ok",
+            "partial": "chikoo.warn",
+            "cancelled": "chikoo.warn",
+            "failed": "chikoo.error",
+        }.get(job.status, "chikoo.muted")
+        title = (job.title or job.source_url)[:38]
+        updated = job.updated_at[:16].replace("T", " ")
+        table.add_row(
+            str(idx),
+            title,
+            job.job_type,
+            f"[{status_style}]{job.status}[/{status_style}]",
+            f"{job.completed_count}/{job.failed_count}",
+            updated,
+        )
+
+    console.print(table)

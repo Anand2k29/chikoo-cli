@@ -1,0 +1,51 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Packaging / build artifacts
+build/
+dist/
+*.egg-info/
+*.whl
+*.tar.gz
+
+# Testing / tooling
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Local app state / downloaded media / secrets
+*.part
+*.ytdl
+*.mp4
+*.mkv
+*.webm
+*.mp3
+*.m4a
+.env
+.pypirc
+*.token
+history.json
+settings.json
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Local-only planning & internal docs
+process/
+AGENTS.md
+PYPI_ROADMAP.md
+

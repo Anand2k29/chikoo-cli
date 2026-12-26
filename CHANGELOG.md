@@ -1,0 +1,26 @@
+# Changelog
+
+All notable changes to **Chikoo CLI** will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [0.1.0] - 2026-12-26
+
+### Added
+- Rebranded project to **Chikoo CLI** (`chikoo` command, `chikoo-cli` PyPI package name) with tagline *"Sweetly simple video & playlist downloads."*
+- Initial `src/chikoo/` package layout with PEP 621 `pyproject.toml`.
+- Deep ink/forest, mint/sea-glass, warm ivory, and amber Rich theme with `--no-color`, `NO_COLOR`, and non-TTY fallbacks.
+- Brief animated **CHIKOO** wordmark and tagline splash screen with `--no-animation` and non-TTY static fallback.
+- Numbered, keyboard-first menus (`1`–`6`, `0` Exit) powered by Questionary with arrow-key navigation, Enter to confirm, Esc to go back, and direct number selection.
+- Single video download workflow with URL validation, metadata preview, quality/container selection, safe filename handling, destination choice, confirmation prompt, and real thread-safe progress display.
+- Playlist download workflow with item count preview, numbering styles (`001 - Title.ext`, `01 - Title.ext`, title-only, custom template), optional playlist folder, skip-existing, and resumable state.
+- Audio extraction (MP3) workflow with bitrate presets and consent-based FFmpeg guidance.
+- Batch download workflow supporting pasted URLs and text files with per-item outcome tracking and retry-failed support.
+- Local atomic JSON persistence for settings and job history via `platformdirs`.
+- Consent-based first-run dependency health check (Python, `yt-dlp`, FFmpeg/FFprobe, `yt-dlp-ejs`, and JS runtime detection).
+- Friendly, actionable error translator with opt-in `--debug` details and secret scrubbing.
+- Graceful `Ctrl+C` handling preserving resumable job state.
+- `process/` engineering documentation folder (step log, ADRs, user/data flows, system architecture, function call graph, testing log).
+- `HOW_TO_PUBLISH_CHIKOO.pdf` standalone step-by-step publishing guide.
+- Unit test suite (mocked `yt-dlp`, offline by default) and GitHub Actions CI workflow.
