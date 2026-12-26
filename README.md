@@ -12,9 +12,9 @@
 Pick quality with **estimated file sizes**, choose where to save using a **native folder picker window**,
 and resume interrupted downloads — all through a calm, numbered menu. No flags to memorize.
 
-[![PyPI](https://img.shields.io/pypi/v/chikoo-cli?color=1faf9a&label=PyPI)](https://pypi.org/project/chikoo-cli/0.1.0/)
-[![Python](https://img.shields.io/pypi/pyversions/chikoo-cli?color=1faf9a)](https://pypi.org/project/chikoo-cli/0.1.0/)
-[![Downloads](https://img.shields.io/pypi/dm/chikoo-cli?color=1faf9a&label=downloads)](https://pypi.org/project/chikoo-cli/0.1.0/)
+[![PyPI](https://img.shields.io/pypi/v/chikoo-cli?color=1faf9a&label=PyPI)](https://pypi.org/project/chikoo-cli/)
+[![Python](https://img.shields.io/pypi/pyversions/chikoo-cli?color=1faf9a)](https://pypi.org/project/chikoo-cli/)
+[![Downloads](https://img.shields.io/pypi/dm/chikoo-cli?color=1faf9a&label=downloads)](https://pypi.org/project/chikoo-cli/)
 [![Tests](https://github.com/Anand2k29/chikoo-cli/actions/workflows/ci.yml/badge.svg)](https://github.com/Anand2k29/chikoo-cli/actions)
 [![License: MIT](https://img.shields.io/badge/license-MIT-1faf9a.svg)](https://github.com/Anand2k29/chikoo-cli/blob/main/LICENSE)
 [![Stars](https://img.shields.io/github/stars/Anand2k29/chikoo-cli?color=1faf9a)](https://github.com/Anand2k29/chikoo-cli/stargazers)
@@ -37,7 +37,7 @@ pip install chikoo-cli
 chikoo
 ```
 
-> Official PyPI release: **[https://pypi.org/project/chikoo-cli/0.1.0/](https://pypi.org/project/chikoo-cli/0.1.0/)**
+> Official PyPI package: **[https://pypi.org/project/chikoo-cli/](https://pypi.org/project/chikoo-cli/)** (latest: `v0.1.1`)
 
 That's it. A numbered menu opens — type a number (or use arrow keys), preview the video & estimated size, pick your folder, and confirm. No cryptic flags to learn.
 
@@ -144,11 +144,28 @@ chikoo
 > ```
 > It asks for your confirmation and adds Python's `Scripts` folder to your **User PATH** so `chikoo` works in every new terminal. (Or just run `py -m chikoo` anytime — and `pipx install chikoo-cli` handles `PATH` automatically too.)
 
-### Updating Chikoo
+### Updating / Upgrading Chikoo
+
+Already have Chikoo installed? Upgrade to the latest release from PyPI with one command:
+
+- **Standard (`pip`):**
+  ```bash
+  pip install --upgrade chikoo-cli
+  ```
+- **Windows (if `pip` or `chikoo` isn't on `PATH`):**
+  ```powershell
+  py -m pip install --upgrade chikoo-cli
+  py -m chikoo --setup-path
+  ```
+- **If installed with `pipx`:**
+  ```bash
+  pipx upgrade chikoo-cli
+  ```
+
+Verify your updated version:
 ```bash
-pip install --upgrade chikoo-cli
+chikoo --version
 ```
-*(Windows: `py -m pip install --upgrade chikoo-cli` · pipx: `pipx upgrade chikoo-cli`)*
 
 <details>
 <summary><b>Option 2 — Install from source (for contributors)</b></summary>
@@ -181,7 +198,7 @@ chikoo
 |---|---|---|
 | `1` | **Single video** | Previews title, source, duration & detected resolutions with estimated file sizes per quality |
 | `2` | **Playlist** | Shows item count, adds `001 - Title.ext` / `01 - Title.ext` numbering, supports subfolders & resume |
-| `3` | **Extract audio (MP3)** | Converts video/playlist audio to MP3 at `128`, `192`, `256`, or `320` kbps (requires FFmpeg) |
+| `3` | **Extract audio (MP3)** | Converts video/playlist audio to MP3 at `128`, `192`, `256`, or `320` kbps (FFmpeg bundled automatically) |
 | `4` | **Batch URLs** | Paste multiple links or load a `.txt` file; validates, deduplicates & tracks every outcome |
 | `5` | **Resume / history** | Inspect recent jobs, resume interrupted downloads, retry failed items only, or delete entries |
 | `6` | **Settings & health** | Set default folder, quality, container, animation & colors; check optional dependencies |
@@ -199,6 +216,7 @@ chikoo
 | `chikoo --debug` | Show scrubbed technical details when errors occur |
 | `chikoo --help` | Show CLI flags and usage help |
 | `chikoo --version` | Print installed version |
+| `py -m chikoo --setup-path` | Add Python's `Scripts` folder to Windows User `PATH` (asks first) |
 | `python -m chikoo` | Run as a Python module |
 
 **Keyboard shortcuts:** `1`–`9` quick-select · `↑ / ↓` navigate · `Enter` confirm · `Esc` back · `i` info & credits · `0` exit · `Ctrl+C` safely cancel/pause.
