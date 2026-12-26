@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/assets/chikoo-banner.svg" alt="Chikoo CLI — Sweetly simple video and playlist downloads" width="100%">
+<img src="https://raw.githubusercontent.com/Anand2k29/chikoo-cli/main/docs/assets/chikoo-banner.svg" alt="Chikoo CLI — Sweetly simple video and playlist downloads" width="100%">
 
 # Chikoo CLI — Sweetly Simple Video & Playlist Downloads
 
@@ -8,8 +8,9 @@
 Pick quality with **estimated file sizes**, choose where to save using a **native folder picker window**,
 and resume interrupted downloads — all through a calm, numbered menu. No flags to memorize.
 
-[![PyPI](https://img.shields.io/badge/PyPI-chikoo--cli-1faf9a?label=PyPI)](https://pypi.org/project/chikoo-cli/)
-[![Python](https://img.shields.io/badge/Python-3.10%2B-1faf9a)](https://www.python.org/downloads/)
+[![PyPI](https://img.shields.io/pypi/v/chikoo-cli?color=1faf9a&label=PyPI)](https://pypi.org/project/chikoo-cli/0.1.0/)
+[![Python](https://img.shields.io/pypi/pyversions/chikoo-cli?color=1faf9a)](https://pypi.org/project/chikoo-cli/0.1.0/)
+[![Downloads](https://img.shields.io/pypi/dm/chikoo-cli?color=1faf9a&label=downloads)](https://pypi.org/project/chikoo-cli/0.1.0/)
 [![Tests](https://github.com/Anand2k29/chikoo-cli/actions/workflows/ci.yml/badge.svg)](https://github.com/Anand2k29/chikoo-cli/actions)
 [![License: MIT](https://img.shields.io/badge/license-MIT-1faf9a.svg)](https://github.com/Anand2k29/chikoo-cli/blob/main/LICENSE)
 [![Stars](https://img.shields.io/github/stars/Anand2k29/chikoo-cli?color=1faf9a)](https://github.com/Anand2k29/chikoo-cli/stargazers)
@@ -17,7 +18,7 @@ and resume interrupted downloads — all through a calm, numbered menu. No flags
 ![Local-first](https://img.shields.io/badge/privacy-local--first-1faf9a)
 
 <a href="#-install">Install</a> &nbsp;·&nbsp;
-<a href="#-see-the-menu">Menu</a> &nbsp;·&nbsp;
+<a href="#-see-it-in-action">Demo</a> &nbsp;·&nbsp;
 <a href="#-what-it-can-do">Features</a> &nbsp;·&nbsp;
 <a href="#-command-cheat-sheet">Commands</a> &nbsp;·&nbsp;
 <a href="#-how-chikoo-keeps-things-safe">Safety</a> &nbsp;·&nbsp;
@@ -31,6 +32,8 @@ and resume interrupted downloads — all through a calm, numbered menu. No flags
 pip install chikoo-cli
 chikoo
 ```
+
+> Official PyPI release: **[https://pypi.org/project/chikoo-cli/0.1.0/](https://pypi.org/project/chikoo-cli/0.1.0/)**
 
 That's it. A numbered menu opens — type a number (or use arrow keys), preview the video & estimated size, pick your folder, and confirm. No cryptic flags to learn.
 
@@ -83,22 +86,35 @@ Works on Windows, macOS, and Linux with Python 3.10+, plus `--no-animation`, `--
 
 ---
 
-## See the Menu
+## See It in Action
 
-```text
-  1. Download a video              (single URL + preview + size estimates)
-  2. Download a playlist           (numbered & resumable)
-  3. Extract audio (MP3)           (128 / 192 / 256 / 320 kbps)
-  4. Batch download URLs           (paste or .txt file)
-  5. Resume / recent downloads     (retry & inspect)
-  6. Settings & dependency check   (defaults & health)
-  i. Info & credits                (responsible use, privacy & credits)
-  0. Exit
+<div align="center">
 
-  1-9 Quick Select   ↑↓ Navigate   Enter Confirm   Esc Back   i Info   0 Exit
-```
+<img src="https://raw.githubusercontent.com/Anand2k29/chikoo-cli/main/docs/assets/chikoo-demo.gif" alt="Animated demo of Chikoo CLI: wordmark splash, numbered menu, quality selection with estimated sizes, and download progress" width="800">
 
-Need to check responsible use or credits? Just press **`i`** from the main menu — keeping your startup screen clean and uncluttered.
+<br>
+<sub>Illustrative demo of the Chikoo CLI experience — splash, numbered menu, estimated sizes, and live progress.</sub>
+
+</div>
+
+<table>
+<tr>
+<td align="center" width="33%">
+<strong>1. Paste a link</strong><br>
+<sub>Single video, playlist, audio, or batch URLs</sub>
+</td>
+<td align="center" width="33%">
+<strong>2. Preview &amp; pick</strong><br>
+<sub>See resolutions, estimated sizes &amp; open a folder picker window</sub>
+</td>
+<td align="center" width="33%">
+<strong>3. Download calmly</strong><br>
+<sub>Real progress, safe Ctrl+C &amp; one-step resume</sub>
+</td>
+</tr>
+</table>
+
+<sub>Need to check responsible use or credits? Press <b><code>i</code></b> anytime from the main menu — keeping your startup screen clean and uncluttered.</sub>
 
 ---
 
@@ -350,12 +366,12 @@ Default unit tests mock media extraction and make **zero network calls**. See [C
 <div align="center">
 
 <a href="https://github.com/Anand2k29/chikoo-cli">
-  <img src="docs/assets/star-cta.svg" alt="Star Chikoo CLI on GitHub" width="320">
+  <img src="https://raw.githubusercontent.com/Anand2k29/chikoo-cli/main/docs/assets/star-cta.svg" alt="Star Chikoo CLI on GitHub" width="320">
 </a>
 
 </div>
 
-If Chikoo saved you time, **[give it a star on GitHub](https://github.com/Anand2k29/chikoo-cli)** — it's the easiest way to help others discover it!
+If Chikoo made your downloads a little sweeter and easier, would you consider **[giving it a star on GitHub](https://github.com/Anand2k29/chikoo-cli)**? It truly means a lot and helps other people discover the project. Thank you!
 
 ## License
 
