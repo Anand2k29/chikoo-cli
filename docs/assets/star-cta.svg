@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 56" width="360" height="56" role="img" aria-label="Star Chikoo CLI on GitHub">
+  <rect x="2" y="2" width="356" height="52" rx="26" fill="#0B1F1E" stroke="#6EE7C8" stroke-width="1.5"/>
+  <g transform="translate(32, 28)">
+    <polygon points="0,-13 3.8,-4.5 13,-3.8 6,2.5 8.1,11.8 0,6.9 -8.1,11.8 -6,2.5 -13,-3.8 -3.8,-4.5" fill="#F0B95A">
+      <animateTransform attributeName="transform" type="scale" values="1;1.18;1" dur="1.8s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="0.85;1;0.85" dur="1.8s" repeatCount="indefinite"/>
+    </polygon>
+  </g>
+  <text x="60" y="34" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="16" font-weight="700" fill="#F5EFE0">
+    Star Chikoo CLI on GitHub
+  </text>
+  <text x="278" y="34" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#6EE7C8">
+    thank you!
+    <animate attributeName="opacity" values="0.5;1;0.5" dur="2.2s" repeatCount="indefinite"/>
+  </text>
+</svg>

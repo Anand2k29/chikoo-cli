@@ -58,10 +58,10 @@ dev = [
 chikoo = "chikoo.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/OWNER/chikoo-cli"
-Repository = "https://github.com/OWNER/chikoo-cli"
-Issues = "https://github.com/OWNER/chikoo-cli/issues"
-Changelog = "https://github.com/OWNER/chikoo-cli/blob/main/CHANGELOG.md"
+Homepage = "https://github.com/Anand2k29/chikoo-cli"
+Repository = "https://github.com/Anand2k29/chikoo-cli"
+Issues = "https://github.com/Anand2k29/chikoo-cli/issues"
+Changelog = "https://github.com/Anand2k29/chikoo-cli/blob/main/CHANGELOG.md"
 
 [tool.setuptools]
 package-dir = { "" = "src" }
