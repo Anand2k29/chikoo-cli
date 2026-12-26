@@ -1,6 +1,10 @@
 <div align="center">
 
-<img src="https://raw.githubusercontent.com/Anand2k29/chikoo-cli/main/docs/assets/chikoo-banner.svg" alt="Chikoo CLI — Sweetly simple video and playlist downloads" width="100%">
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Anand2k29/chikoo-cli/main/docs/assets/chikoo-readme-banner.png"
+       alt="Chikoo CLI - Video and Playlist Downloader"
+       width="100%">
+</p>
 
 # Chikoo CLI — Sweetly Simple Video & Playlist Downloads
 
