@@ -346,10 +346,13 @@ Chikoo is an independent open-source project built on top of great community lib
 
 ---
 
-## Contributing
+## Contributing, Ideas & Suggestions
 
-Bug reports, ideas, and pull requests are welcome!
-**[Report a bug or suggest a feature](https://github.com/Anand2k29/chikoo-cli/issues/new)**
+We are **open to suggestions, ideas, bug reports, and pull requests**!
+Found a bug or have a great idea to make Chikoo even better?
+
+- **[Report a bug or share an idea](https://github.com/Anand2k29/chikoo-cli/issues/new)**
+- **Read [CONTRIBUTING.md](https://github.com/Anand2k29/chikoo-cli/blob/main/CONTRIBUTING.md)** for our rules, local setup, PR checklist, and review/merge process
 
 ```bash
 git clone https://github.com/Anand2k29/chikoo-cli.git
