@@ -38,4 +38,4 @@ python -m pip install --upgrade "yt-dlp[default]"
 - **macOS:** `brew install deno` or `brew install node`
 - **Linux:** Install Deno or Node.js LTS from your package manager
 
-Open **Settings & dependency check** (option `6`) inside `chikoo` at any time to verify what is detected.
+Open **Settings & dependency check** (option `7`) inside `chikoo` at any time to verify what is detected.

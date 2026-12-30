@@ -66,7 +66,7 @@ def friendly_error_message(exc: BaseException, *, debug: bool = False) -> str:
     elif "ffmpeg" in lower and ("not installed" in lower or "not found" in lower):
         advice = (
             "FFmpeg is needed for merging high-quality streams or converting to MP3. "
-            "Open Settings & Dependency Check (option 6) for setup instructions."
+            "Open Settings & Dependency Check (option 7) for setup instructions."
         )
     elif "private video" in lower:
         advice = "This video is private and cannot be downloaded without authorization."
@@ -80,7 +80,7 @@ def friendly_error_message(exc: BaseException, *, debug: bool = False) -> str:
     elif "requested format is not available" in lower or "format is not available" in lower:
         advice = (
             "The selected quality/format is not available as a single pre-merged stream. "
-            "Install FFmpeg (option 6) to merge streams, or try 'Best available'."
+            "Install FFmpeg (option 7) to merge streams, or try 'Best available'."
         )
     elif "video unavailable" in lower or "this video is not available" in lower:
         advice = "This video is unavailable, removed, or restricted in your region."

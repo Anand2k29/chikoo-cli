@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "chikoo-cli"
-version = "0.1.1"
+version = "0.2.0"
 description = "Sweetly simple video & playlist downloads — an animated, keyboard-first terminal CLI powered by yt-dlp."
 readme = "README.md"
 license = "MIT"

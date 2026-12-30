@@ -5,6 +5,20 @@ All notable changes to **Chikoo CLI** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.0] - 2026-12-31
+
+### Added
+- **Menu `6` — Merge MP3s into one file**: combine multiple MP3 tracks sequentially into a single continuous MP3 (from any local folder, or via optional follow-up prompt after an MP3 playlist download).
+- Natural numeric sorting (`001, 2, 10`), alphabetical, oldest/newest modified, reverse, and custom ordering/skip ranges (e.g. `3,1,2,4-10`).
+- Quality & size-reduction presets: fast lossless stream copy (when formats match & gap is `0s`), `256 kbps`, `192 kbps`, `128 kbps`, `96 kbps`, and `64 kbps mono` (voice/speech) with honest size estimates.
+- Optional silence gap (`0s`, `1s`, `2s`, `3s`, or custom `0–30s`) between tracks and optional timestamped `.tracklist.txt` export.
+- Atomic temp-file FFmpeg execution with real `-progress pipe:1` percent/ETA, safe `Ctrl+C` cleanup, and post-merge options for original files (`Keep`, `Move to "Individual Tracks"`, or double-confirmed `Delete`).
+- New unit test suite `tests/test_audio_merge.py` (offline, mocked FFmpeg).
+
+### Changed
+- Moved **Settings & dependency check** from menu option `6` to `7` (and updated in-app/docs references accordingly).
+- Updated menu `3` subtitle from `requires FFmpeg` to `FFmpeg bundled`.
+
 ## [0.1.1] - 2026-12-26
 
 ### Added

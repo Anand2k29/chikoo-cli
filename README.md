@@ -37,7 +37,7 @@ pip install chikoo-cli
 chikoo
 ```
 
-> Official PyPI package: **[https://pypi.org/project/chikoo-cli/](https://pypi.org/project/chikoo-cli/)** (latest: `v0.1.1`)
+> Official PyPI package: **[https://pypi.org/project/chikoo-cli/](https://pypi.org/project/chikoo-cli/)** (latest release in repo: `v0.2.0`)
 
 That's it. A numbered menu opens — type a number (or use arrow keys), preview the video & estimated size, pick your folder, and confirm. No cryptic flags to learn.
 
@@ -50,7 +50,7 @@ That's it. A numbered menu opens — type a number (or use arrow keys), preview 
 <td valign="top" width="33%">
 
 ### Guided & human-friendly
-A numbered menu — press `1`–`6`, `i`, or `0`, or navigate with `↑ / ↓`, `Enter`, and `Esc`. Zero flag memorization required.
+A numbered menu — press `1`–`7`, `i`, or `0`, or navigate with `↑ / ↓`, `Enter`, and `Esc`. Zero flag memorization required.
 
 </td>
 <td valign="top" width="33%">
@@ -201,7 +201,8 @@ chikoo
 | `3` | **Extract audio (MP3)** | Converts video/playlist audio to MP3 at `128`, `192`, `256`, or `320` kbps (FFmpeg bundled automatically) |
 | `4` | **Batch URLs** | Paste multiple links or load a `.txt` file; validates, deduplicates & tracks every outcome |
 | `5` | **Resume / history** | Inspect recent jobs, resume interrupted downloads, retry failed items only, or delete entries |
-| `6` | **Settings & health** | Set default folder, quality, container, animation & colors; check optional dependencies |
+| `6` | **Merge MP3s into one file** | Combines songs sequentially from any folder (or after MP3 playlist download) with quality/size presets, gaps, `.tracklist.txt` & safe originals handling |
+| `7` | **Settings & health** | Set default folder, quality, container, animation & colors; check optional dependencies |
 | `i` | **Info & credits** | View responsible use notice, privacy statement & open-source credits |
 
 ---
@@ -251,7 +252,7 @@ chikoo
 
 Chikoo automatically installs its Python dependencies — including **`yt-dlp[default]`** (with `yt-dlp-ejs`) and a **bundled FFmpeg binary** via `imageio-ffmpeg` — so merging 1080p+/4K MP4 and MP3 conversion work **out of the box** with just `pip install chikoo-cli`!
 
-Open menu **`6` (Settings & dependency check)** anytime to see what's detected:
+Open menu **`7` (Settings & dependency check)** anytime to see what's detected:
 - **FFmpeg** — auto-detected from your system `PATH` first, or falls back to the wheel-bundled `imageio-ffmpeg` binary automatically.
 - **JS runtime (Deno / Node.js / Bun)** — optional; recommended on some systems for current YouTube extraction support. See [docs/dependencies.md](docs/dependencies.md).
 

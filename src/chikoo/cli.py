@@ -10,6 +10,22 @@ from rich.console import Console
 from rich.panel import Panel
 
 from chikoo import APP_DISPLAY_NAME, CLI_COMMAND, TAGLINE, __version__
+from chikoo.core.audio_merge import (
+    MERGE_PRESETS,
+    MergeOptions,
+    can_stream_copy,
+    check_free_disk_space,
+    default_merged_filename,
+    delete_original_tracks,
+    estimate_output_bytes,
+    format_timestamp,
+    merge_mp3_tracks,
+    move_originals_to_subfolder,
+    parse_custom_order,
+    sanitize_merged_filename,
+    scan_mp3_folder,
+    sort_tracks,
+)
 from chikoo.core.dependencies import DependencyReport, check_dependencies, ffmpeg_install_hint
 from chikoo.core.downloader import CancelToken, ChikooDownloader, DownloadResult
 from chikoo.core.errors import ChikooError, ValidationError, friendly_error_message
@@ -41,6 +57,8 @@ from chikoo.ui.menus import (
     render_footer,
     render_history_table,
     render_job_confirmation,
+    render_merge_confirmation,
+    render_merge_preview_table,
     render_preview_panel,
 )
 from chikoo.ui.progress import DownloadProgressRenderer
@@ -141,10 +159,11 @@ class ChikooApp:
                 [
                     MenuOption("1", "Download a video", "video", "single URL"),
                     MenuOption("2", "Download a playlist", "playlist", "numbered & resumable"),
-                    MenuOption("3", "Extract audio (MP3)", "audio", "requires FFmpeg"),
+                    MenuOption("3", "Extract audio (MP3)", "audio", "FFmpeg bundled"),
                     MenuOption("4", "Batch download URLs", "batch", "paste or text file"),
                     MenuOption("5", "Resume / recent downloads", "history", "retry & inspect"),
-                    MenuOption("6", "Settings & dependency check", "settings", "defaults & health"),
+                    MenuOption("6", "Merge MP3s into one file", "merge", "combine songs sequentially"),
+                    MenuOption("7", "Settings & dependency check", "settings", "defaults & health"),
                     MenuOption("i", "Info & credits", "info", "legal notice & credits"),
                     MenuOption("0", "Exit", "exit"),
                 ],
@@ -167,6 +186,8 @@ class ChikooApp:
                     self._flow_batch()
                 elif choice == "history":
                     self._flow_history()
+                elif choice == "merge":
+                    self._flow_merge_mp3()
                 elif choice == "settings":
                     self._flow_settings()
                 elif choice == "info":
@@ -650,7 +671,342 @@ class ChikooApp:
             history_store=self.history_store,
         )
         options = replace(options, archive_path=Path(job.archive_path))
-        self._execute_job(job=job, urls=[url], options=options)
+        result = self._execute_job(job=job, urls=[url], options=options)
+
+        if is_pl and result.status == "completed":
+            merge_folder = self._find_downloaded_mp3_folder(dest)
+            if merge_folder is not None and ask_confirm(
+                "Merge these downloaded MP3 tracks into a single file?",
+                default=False,
+                use_color=self.use_color,
+            ):
+                self._flow_merge_mp3(preset_folder=merge_folder)
+
+    def _find_downloaded_mp3_folder(self, base_dir: Path) -> Path | None:
+        """Return `base_dir` or its newest subfolder that contains at least 2 MP3 files."""
+        if not base_dir.exists():
+            return None
+        direct_mp3s = [p for p in base_dir.iterdir() if p.is_file() and p.suffix.lower() == ".mp3"]
+        if len(direct_mp3s) >= 2:
+            return base_dir
+        candidate_dirs: list[tuple[float, Path]] = []
+        for sub in base_dir.iterdir():
+            if not sub.is_dir():
+                continue
+            mp3s = [p for p in sub.iterdir() if p.is_file() and p.suffix.lower() == ".mp3"]
+            if len(mp3s) >= 2:
+                newest = max(p.stat().st_mtime for p in mp3s)
+                candidate_dirs.append((newest, sub))
+        if not candidate_dirs:
+            return None
+        candidate_dirs.sort(key=lambda pair: pair[0], reverse=True)
+        return candidate_dirs[0][1]
+
+    def _ask_merge_folder(self) -> Path | None:
+        default_dir = Path(self.settings.default_output_dir)
+        cwd = Path.cwd()
+        choice = select_numbered(
+            "Which folder contains your MP3 files?",
+            [
+                MenuOption("1", "Browse folder (open window)", "browse", "pick visually"),
+                MenuOption("2", f"Default folder ({default_dir})", "default"),
+                MenuOption("3", f"Current folder ({cwd})", "cwd"),
+                MenuOption("4", "Enter a custom folder path", "custom"),
+            ],
+            use_color=self.use_color,
+        )
+        if choice == BACK:
+            return None
+        if choice == "browse":
+            self.console.print("[chikoo.muted]Opening folder selector window...[/chikoo.muted]")
+            picked, available = pick_directory(default_dir, title="Select folder containing MP3 files")
+            if picked is not None:
+                return picked
+            if not available:
+                self.console.print(
+                    "[chikoo.warn]Folder picker window is unavailable in this environment. "
+                    "Please enter the path manually or pick Default/Current folder.[/chikoo.warn]"
+                )
+            else:
+                self.console.print("[chikoo.muted]No folder selected.[/chikoo.muted]")
+            return None
+        if choice == "default":
+            return default_dir
+        if choice == "cwd":
+            return cwd
+        raw = ask_text("Enter folder path containing MP3 files", default=str(default_dir), use_color=self.use_color)
+        if raw is None:
+            return None
+        try:
+            return validate_output_dir(raw)
+        except ValueError as exc:
+            self.console.print(f"[chikoo.error]{exc}[/chikoo.error]")
+            return None
+
+    def _flow_merge_mp3(self, *, preset_folder: Path | None = None) -> None:
+        self.deps = check_dependencies()
+        if not self.deps.ffmpeg_available or not self.deps.ffmpeg_location:
+            ffmpeg_status = self.deps.get_status("FFmpeg")
+            hint = ffmpeg_status.install_hint if ffmpeg_status else ffmpeg_install_hint()
+            self.console.print(
+                Panel(
+                    "[chikoo.warn]FFmpeg is required to merge MP3 files.[/chikoo.warn]\n"
+                    "Open Settings & dependency check (option 7) or install manually:\n"
+                    f"  {hint}",
+                    title="FFmpeg Not Detected",
+                    border_style="chikoo.warn",
+                )
+            )
+            return
+
+        folder = preset_folder if preset_folder is not None else self._ask_merge_folder()
+        if folder is None:
+            return
+        if not folder.exists() or not folder.is_dir():
+            self.console.print(f"[chikoo.error]Folder not found: {folder}[/chikoo.error]")
+            return
+
+        tracks = scan_mp3_folder(folder, ffmpeg_path=self.deps.ffmpeg_location)
+        if len(tracks) < 2:
+            self.console.print(
+                f"[chikoo.warn]Found {len(tracks)} MP3 file(s) in '{folder}'. "
+                "Need at least 2 MP3 files to merge.[/chikoo.warn]"
+            )
+            return
+
+        readable_tracks = [t for t in tracks if not t.unreadable]
+        unreadable_count = len(tracks) - len(readable_tracks)
+        if unreadable_count:
+            self.console.print(
+                f"[chikoo.warn]Skipping {unreadable_count} unreadable/empty MP3 file(s).[/chikoo.warn]"
+            )
+            tracks = readable_tracks
+        if len(tracks) < 2:
+            self.console.print("[chikoo.error]Not enough readable MP3 files left to merge.[/chikoo.error]")
+            return
+
+        render_merge_preview_table(self.console, tracks)
+
+        order_choice = select_numbered(
+            "How should tracks be ordered?",
+            [
+                MenuOption("1", "Natural number order", "natural", "001, 2, 10 — recommended"),
+                MenuOption("2", "Alphabetical (A → Z)", "alpha"),
+                MenuOption("3", "Date modified (oldest first)", "oldest"),
+                MenuOption("4", "Date modified (newest first)", "newest"),
+                MenuOption("5", "Reverse current order", "reverse"),
+                MenuOption("6", "Custom order / skip tracks", "custom", "e.g. 3,1,2,4-10"),
+            ],
+            use_color=self.use_color,
+        )
+        if order_choice == BACK:
+            return
+
+        order_labels = {
+            "natural": "natural number order",
+            "alpha": "alphabetical order",
+            "oldest": "oldest modified first",
+            "newest": "newest modified first",
+            "reverse": "reversed order",
+            "custom": "custom order",
+        }
+        if order_choice == "custom":
+            raw_order = ask_text(
+                f"Enter track numbers in desired order (1-{len(tracks)}, e.g. 3,1,2,4-{len(tracks)})",
+                use_color=self.use_color,
+            )
+            if not raw_order:
+                return
+            try:
+                indices = parse_custom_order(raw_order, len(tracks))
+            except ValidationError as exc:
+                self.console.print(f"[chikoo.error]{exc}[/chikoo.error]")
+                return
+            tracks = [tracks[i] for i in indices]
+        else:
+            tracks = sort_tracks(tracks, order_choice)
+
+        gap_choice = select_numbered(
+            "Add a silence gap between songs?",
+            [
+                MenuOption("1", "Gapless (0 seconds)", "0"),
+                MenuOption("2", "Short pause (1 second)", "1"),
+                MenuOption("3", "Standard pause (2 seconds)", "2"),
+                MenuOption("4", "Longer pause (3 seconds)", "3"),
+                MenuOption("5", "Custom seconds", "custom"),
+            ],
+            use_color=self.use_color,
+        )
+        if gap_choice == BACK:
+            return
+        if gap_choice == "custom":
+            raw_gap = ask_text("Enter gap length in seconds (0 to 30)", default="2", use_color=self.use_color)
+            if raw_gap is None:
+                return
+            try:
+                gap_seconds = float(raw_gap.strip())
+            except ValueError:
+                self.console.print("[chikoo.error]Please enter a valid number of seconds.[/chikoo.error]")
+                return
+            if gap_seconds < 0 or gap_seconds > 30:
+                self.console.print("[chikoo.error]Silence gap must be between 0 and 30 seconds.[/chikoo.error]")
+                return
+        else:
+            gap_seconds = float(gap_choice)
+
+        copy_ok, copy_note = can_stream_copy(tracks, gap_seconds=gap_seconds)
+        quality_options: list[MenuOption] = []
+        for idx, preset in enumerate(MERGE_PRESETS, start=1):
+            est_bytes = estimate_output_bytes(tracks, preset, gap_seconds=gap_seconds)
+            est_text = format_file_size(est_bytes)
+            if preset.key == "copy" and not copy_ok:
+                desc = f"unavailable — {copy_note}"
+            else:
+                desc = f"{preset.description}, {est_text}" if est_text else preset.description
+            quality_options.append(MenuOption(str(idx), preset.label, preset.key, desc))
+
+        preset_key = select_numbered(
+            "Choose output quality / size",
+            quality_options,
+            use_color=self.use_color,
+        )
+        if preset_key == BACK:
+            return
+        if preset_key == "copy" and not copy_ok:
+            self.console.print(
+                f"[chikoo.warn]Fast copy unavailable ({copy_note}). Switching to Balanced (192 kbps).[/chikoo.warn]"
+            )
+            preset_key = "balanced"
+
+        export_tracklist = ask_confirm(
+            "Export a timestamped tracklist (.txt)?",
+            default=True,
+            use_color=self.use_color,
+        )
+
+        default_name = default_merged_filename(folder)
+        raw_name = ask_text("Merged filename", default=default_name, use_color=self.use_color)
+        if raw_name is None:
+            return
+        final_name = sanitize_merged_filename(raw_name, fallback_folder=folder)
+        output_path = folder / final_name
+
+        overwrite = False
+        if output_path.exists():
+            overwrite = ask_confirm(
+                f"'{final_name}' already exists. Overwrite it?",
+                default=False,
+                use_color=self.use_color,
+            )
+            if not overwrite:
+                self.console.print("[chikoo.muted]Merge cancelled — existing file kept intact.[/chikoo.muted]")
+                return
+
+        selected_preset = next(p for p in MERGE_PRESETS if p.key == preset_key)
+        est_bytes = estimate_output_bytes(tracks, selected_preset, gap_seconds=gap_seconds)
+        enough_space, free_bytes = check_free_disk_space(folder, est_bytes)
+        if not enough_space and free_bytes is not None:
+            self.console.print(
+                f"[chikoo.warn]Low disk space warning: {format_file_size(free_bytes)} free, "
+                f"estimated output is {format_file_size(est_bytes)}.[/chikoo.warn]"
+            )
+
+        options = MergeOptions(
+            tracks=tuple(tracks),
+            output_path=output_path,
+            preset_key=preset_key,
+            gap_seconds=gap_seconds,
+            export_tracklist=export_tracklist,
+            overwrite_existing=overwrite,
+            ffmpeg_path=self.deps.ffmpeg_location,
+        )
+        use_copy = preset_key == "copy" and copy_ok
+        render_merge_confirmation(
+            self.console,
+            options=options,
+            order_label=order_labels[order_choice],
+            estimated_bytes=est_bytes,
+            use_stream_copy=use_copy,
+        )
+        if not ask_confirm(f"Start merging {len(tracks)} MP3 files?", default=True, use_color=self.use_color):
+            self.console.print("[chikoo.muted]Merge cancelled.[/chikoo.muted]")
+            return
+
+        cancel_token = CancelToken()
+        with DownloadProgressRenderer(self.console, animate=self.animate, total_items=1) as renderer:
+            try:
+                result = merge_mp3_tracks(
+                    options,
+                    on_progress=renderer.update,
+                    cancel_token=cancel_token,
+                )
+            except KeyboardInterrupt:
+                cancel_token.cancel()
+                result = None
+
+        if result is None or result.status == "cancelled":
+            self.console.print(
+                Panel(
+                    "[chikoo.warn]Merge cancelled safely.[/chikoo.warn]\n"
+                    "Any temporary output file was removed and your original MP3s are untouched.",
+                    border_style="chikoo.warn",
+                )
+            )
+            return
+
+        if result.status != "completed" or result.output_path is None:
+            self.console.print(
+                Panel(
+                    f"[chikoo.error]Merge failed.[/chikoo.error]\n{result.error}",
+                    border_style="chikoo.error",
+                )
+            )
+            return
+
+        dur_text = format_timestamp(result.total_duration_seconds) if result.total_duration_seconds is not None else "Unknown"
+        size_text = format_file_size(result.output_size_bytes).lstrip("~") or "—"
+        summary_lines = [
+            "[chikoo.ok]Merge complete![/chikoo.ok]",
+            f"Tracks merged: {result.merged_count}   •   Duration: {dur_text}   •   Final size: {size_text}",
+            f"Saved to:      {result.output_path}",
+        ]
+        if result.tracklist_path is not None:
+            summary_lines.append(f"Tracklist:     {result.tracklist_path}")
+        for note in result.warnings:
+            summary_lines.append(f"[chikoo.warn]Note: {note}[/chikoo.warn]")
+        self.console.print(Panel("\n".join(summary_lines), border_style="chikoo.ok"))
+
+        post_action = select_numbered(
+            f"What would you like to do with the {len(tracks)} original MP3 files?",
+            [
+                MenuOption("1", "Keep them as they are", "keep", "recommended"),
+                MenuOption("2", 'Move originals into an "Individual Tracks" subfolder', "move"),
+                MenuOption("3", "Delete original MP3s", "delete", "asks once more to confirm"),
+            ],
+            use_color=self.use_color,
+            allow_back=False,
+        )
+        if post_action == "move":
+            moved, errs = move_originals_to_subfolder(tracks)
+            self.console.print(f"[chikoo.ok]Moved {moved} file(s) to 'Individual Tracks'.[/chikoo.ok]")
+            for err in errs:
+                self.console.print(f"[chikoo.warn]{err}[/chikoo.warn]")
+        elif post_action == "delete" and ask_confirm(
+            f"Permanently delete {len(tracks)} original MP3 files? (Cannot be undone.)",
+            default=False,
+            use_color=self.use_color,
+        ):
+            deleted, errs = delete_original_tracks(tracks)
+            self.console.print(f"[chikoo.ok]Deleted {deleted} original file(s).[/chikoo.ok]")
+            for err in errs:
+                self.console.print(f"[chikoo.warn]{err}[/chikoo.warn]")
+
+        if (
+            folder.exists()
+            and ask_confirm("Open destination folder?", default=False, use_color=self.use_color)
+            and not open_directory(folder)
+        ):
+            self.console.print("[chikoo.muted]Could not open folder automatically.[/chikoo.muted]")
 
     def _flow_batch(self) -> None:
         source_mode = select_numbered(
