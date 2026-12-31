@@ -1,19 +1,38 @@
 # Contributing to Chikoo CLI
 
-Thank you for your interest in improving **Chikoo CLI**! We warmly welcome **bug reports, feature ideas, suggestions, documentation fixes, and pull requests**.
+Thank you for helping make **Chikoo CLI** better! We warmly welcome **bug reports, feature ideas, documentation fixes, UI polish, and pull requests**.
 
 ---
 
 ## 1. Reporting Bugs & Sharing Ideas
 
-We are always open to suggestions! Before opening a new issue, please quickly search existing [GitHub Issues](https://github.com/Anand2k29/chikoo-cli/issues) to avoid duplicates.
+Before opening an issue, please search existing [GitHub Issues](https://github.com/Anand2k29/chikoo-cli/issues) to avoid duplicates.
 
-- **Bug report:** include your OS (Windows / macOS / Linux), terminal (PowerShell, CMD, Terminal, etc.), Python version, `chikoo --version`, steps to reproduce, and scrubbed error output (`chikoo --debug`). **Never paste cookies, passwords, tokens, or private URLs.**
-- **Feature idea / suggestion:** describe the user problem, your proposed experience (remember Chikoo is CLI-only and beginner-friendly), and any trade-offs.
+- **Bug report:** include your OS (Windows / macOS / Linux), terminal (Windows Terminal, PowerShell, CMD, macOS Terminal, etc.), Python version, `chikoo --version`, steps to reproduce, and scrubbed output from `chikoo --debug`.
+- **Feature idea / suggestion:** describe the user problem, proposed terminal UX (Chikoo is CLI-only and beginner-friendly), and any trade-offs.
+
+> **Security & Privacy Policy:** Never post API tokens, cookies, passwords, `.pypirc` contents, or private URLs in public issues or pull requests. To report a security vulnerability privately, contact the maintainer directly via GitHub rather than opening a public issue.
 
 ---
 
-## 2. Setting Up Locally
+## 2. Repository Map
+
+Keep changes inside the right layer:
+
+| Path | Responsibility | Rules |
+|---|---|---|
+| `src/chikoo/cli.py` | Interactive controller & CLI entry point | Lazy heavy imports; consent before consequential actions |
+| `src/chikoo/core/` | Headless engines (`downloader`, `options`, `audio_merge`, `media_compress`, `metadata`, `jobs`, `dependencies`, `updates`, `errors`) | **UI-free** — no `rich`, `questionary`, or `prompt_toolkit` imports |
+| `src/chikoo/ui/` | Theme, hero banner, menus, prompts, progress renderer, monospace mascots | Must honor `--no-animation`, `--no-color`, `NO_COLOR`, and non-TTY fallbacks |
+| `src/chikoo/ui/companion/` | Isolated raster companion (`capabilities`, `state`, `assets`, `backends`, `controller`) | Zero blocking sleeps in download callbacks; zero new runtime deps without discussion |
+| `src/chikoo/assets/chikoo_sprite/` | Pre-baked raster packs (`frames.bin.gz`, `sixel_hd.json.gz`, `hero_sixel.txt.gz`, `manifest.json`, GIF) | Keep packs compact and verified in `pyproject.toml` `package-data` |
+| `src/chikoo/storage/` | Atomic local JSON settings & history (`platformdirs`) | Versioned schemas; never store secrets or cookies |
+| `src/chikoo/platform/` | Cross-platform OS helpers & filename sanitization | Prevent path traversal, reserved Windows device names, and unsafe shell strings |
+| `tests/` | Offline unit & regression test suite | Mock `yt-dlp`, FFmpeg, and network calls in default tests |
+
+---
+
+## 3. Local Development Setup
 
 Requires **Python 3.10+**.
 
@@ -23,75 +42,82 @@ cd chikoo-cli
 python -m venv .venv
 ```
 
-Activate your virtual environment:
+Activate the virtual environment:
 - **Windows (PowerShell):** `.\.venv\Scripts\Activate.ps1`
 - **macOS / Linux:** `source .venv/bin/activate`
 
-Install in editable mode with development tools:
+Install editable with dev tools:
 ```bash
 python -m pip install -e ".[dev]"
 ```
 
-Run the checks before and after your changes:
+Run quality checks before committing:
 ```bash
 ruff check src tests
-pytest
+pytest -v
 ```
 
 ---
 
-## 3. Project Rules & Principles
+## 4. Core Rules & Engineering Policies
 
-Every contribution must respect Chikoo's core guardrails:
+Every pull request must follow these non-negotiable standards:
 
-1. **CLI-only & keyboard-first** — no desktop GUI, web frontend, browser extension, or hosted backend. Keep menus numbered (`1`–`9`, `0`, `i`) with arrow keys, `Enter`, and `Esc`.
-2. **Honest UX** — never fake progress percentages, download speeds, ETAs, or estimated file sizes. Display `—` or omit the value when the source does not provide it.
-3. **Consent before consequential actions** — always ask before starting downloads, overwriting files, changing persistent defaults, deleting history, or installing/configuring external tools.
-4. **Local-first & private** — no telemetry, no remote storage, no automatic reading of browser cookies or credentials, and scrub secrets from any logs or debug errors.
-5. **Respect legal boundaries** — do not add DRM circumvention, paywall bypass, or access-control bypass features.
-6. **Clean architecture** — keep `src/chikoo/core/` UI-free (no `rich` or `questionary` imports inside `core/`). Keep terminal animations optional (`--no-animation`, `--no-color`, `NO_COLOR`, and non-TTY fallbacks).
-7. **Offline default tests** — mock `yt-dlp` in unit tests. Do not make live network calls in the default test suite.
-8. **No secrets or generated media in commits** — never commit `.env`, `.pypirc`, API tokens, `history.json`, `settings.json`, or downloaded video/audio files.
+1. **CLI-only & keyboard-first** — no desktop GUI, web UI, browser extension, or remote backend. Preserve numbered menus (`1`–`7`, `C`, `i`, `0`), arrow keys, `Enter`, `Space`, and `Esc`.
+2. **Honest UX** — never fabricate download percentages, speeds, ETAs, or estimated file sizes. Show `—` or omit unavailable values.
+3. **Consent before consequential actions** — always confirm before downloading, overwriting existing files, modifying persistent defaults, clearing history, or changing `PATH` / installing external tools.
+4. **Local-first & private** — no telemetry, no remote history storage, no automatic reading of browser cookies or credentials, and scrub secrets from all logs/errors.
+5. **Legal & safety boundaries** — no DRM circumvention, paywall bypass, or access-control bypass features.
+6. **Subprocess safety** — never construct shell command strings; always pass argument lists to `subprocess` (`shell=False`).
+7. **Atomic file handling** — write JSON settings/history and studio media outputs (`audio_merge`, `media_compress`) to temp files first and replace atomically. Clean up temp files on error or `Ctrl+C`.
+8. **Low-latency animation** — never sleep inside download hooks/callbacks, never decode GIFs per frame at runtime, never run blocking terminal queries repeatedly, and always restore cursor/color state on exit.
+9. **Responsive layouts** — support both narrow/80-column terminals and wide/maximized windows without overflowing borders or breaking ASCII/non-TTY output.
+10. **Offline default tests** — default `pytest` runs must never require internet access or live third-party URLs.
+11. **Clean commits** — never commit `.env`, `.pypirc`, API tokens, `history.json`, `settings.json`, downloaded media, or unrelated scratch/local-only files.
 
 ---
 
-## 4. Branching & Commit Style
+## 5. Branching, Commit Style & Scope
 
-1. **Fork** the repository and create a focused branch from `main`:
-   - `feat/<short-name>` for new features
-   - `fix/<short-name>` for bug fixes
-   - `docs/<short-name>` for documentation updates
-   - `refactor/<short-name>` for cleanup without behavior changes
+1. **Fork** the repository and branch from `main`:
+   - `feat/<short-name>` — new features
+   - `fix/<short-name>` — bug fixes
+   - `ui/<short-name>` — terminal UI/animation polish
+   - `docs/<short-name>` — documentation updates
+   - `refactor/<short-name>` — cleanup without behavior changes
 2. Keep each PR focused on **one clear change**. Avoid mixing unrelated refactors with feature work.
-3. Write clear, imperative commit messages (e.g., `Add playlist resume warning when archive is missing`).
+3. Use clear, imperative commit messages (e.g., `fix: use job_id when deleting a single history entry`).
 
 ---
 
-## 5. How to Submit a Pull Request (PR)
+## 6. Pull Request Checklist
 
-Before opening your PR, confirm every item below:
+Before requesting review, verify every item:
 
-- [ ] Your branch is up to date with `main`
+- [ ] Branch is up to date with `main`
+- [ ] Focused scope — no unrelated files or unrequested refactors
 - [ ] `ruff check src tests` passes with zero errors
-- [ ] `pytest` passes (and you added tests for new behavior or bug fixes)
-- [ ] Documentation (`README.md`, `docs/`, or `CHANGELOG.md`) is updated if user-facing behavior changed
-- [ ] No secrets, tokens, downloaded media, or unrelated files are included
-- [ ] Your PR description clearly explains **what changed**, **why**, and **how you tested it**
+- [ ] `pytest` passes (new tests added for new behavior or bug fixes)
+- [ ] Core modules in `src/chikoo/core/` remain UI-free
+- [ ] Animations respect `--no-animation`, `--no-color`, `NO_COLOR`, and non-TTY output
+- [ ] `README.md`, `CHANGELOG.md`, or `docs/` updated if user-facing behavior changed
+- [ ] No secrets, tokens, downloaded media, or local-only files included
+- [ ] PR description explains **what changed**, **why**, and **exact commands/tests run**
 
 ---
 
-## 6. How PRs Are Reviewed & Merged
+## 7. Review, Merge & Release Policy
 
-1. **Automated CI** runs Ruff linting and pytest across **Windows, macOS, and Linux** (Python 3.10–3.13).
-2. **Maintainer review** checks UX consistency, safety guardrails, code clarity, and test coverage.
-3. **Feedback loop** — you may be asked for small adjustments; push follow-up commits to the same branch and reply on the review thread.
-4. **Merge** — once CI is green and review is approved, the maintainer merges the PR using **Squash and Merge** into `main` to keep commit history clean.
-5. **Release** — approved changes ship in the next version bump on PyPI (PyPI versions are immutable, so maintainers bump the version following Semantic Versioning).
+1. **Automated CI** runs Ruff and pytest on **Ubuntu (Python 3.10–3.13)**, **Windows (Python 3.12)**, and **macOS (Python 3.12)**.
+2. **Maintainer review** evaluates correctness, UX clarity, safety guardrails, startup latency impact, and test coverage.
+3. **Revisions** — push follow-up commits to the same branch and reply on review comments.
+4. **Merge** — once CI is green and review is approved, PRs are merged into `main` via **Squash and Merge** to keep history clean.
+5. **Release (maintainers only)** — bump version in both `pyproject.toml` and `src/chikoo/__init__.py` (Semantic Versioning), update `CHANGELOG.md`, run `python -m build` and `python -m twine check dist/*`, verify `chikoo/assets/chikoo_sprite/*` files are inside the built `.whl`, push git tag `vX.Y.Z`, and publish via PyPI. *(PyPI versions are immutable — never reuse a published version number.)*
 
 ---
 
-## 7. Code of Conduct
+## 8. Code of Conduct
 
 Be kind, constructive, and respectful in issues, reviews, and discussions. We're building a welcoming tool for both beginners and experienced terminal users.
 
-Thank you for helping make **Chikoo CLI** better!
+Thank you for contributing to **Chikoo CLI**!
