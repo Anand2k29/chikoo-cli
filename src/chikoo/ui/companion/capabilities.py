@@ -38,7 +38,7 @@ def clear_backend_cache() -> None:
     _SIXEL_PROBED = None
 
 
-def probe_sixel_support(*, timeout: float = 0.08) -> bool:
+def probe_sixel_support(*, timeout: float = 0.20) -> bool:
     """Fast, one-time DA1 (`\\x1b[c`) probe for native Sixel pixel support (attribute 4)."""
     global _SIXEL_PROBED
     if _SIXEL_PROBED is not None:
@@ -57,10 +57,14 @@ def probe_sixel_support(*, timeout: float = 0.08) -> bool:
             h_in = kernel32.GetStdHandle(-10)  # STD_INPUT_HANDLE
             orig_mode = ctypes.c_uint32()
             if kernel32.GetConsoleMode(h_in, ctypes.byref(orig_mode)):
-                # Enable VT input temporarily, disable echo/line input, restore in finally
-                new_mode = (orig_mode.value | 0x0200) & ~(0x0002 | 0x0004)
+                # Enable VT input temporarily while keeping ENABLE_PROCESSED_INPUT (0x0001)
+                # so Ctrl+C remains responsive; restore original mode in finally.
+                new_mode = (orig_mode.value | 0x0200 | 0x0001) & ~(0x0002 | 0x0004)
                 kernel32.SetConsoleMode(h_in, new_mode)
                 try:
+                    # Drain stale keystrokes (e.g. Enter bounce on launch) before querying DA1
+                    while msvcrt.kbhit():
+                        msvcrt.getwch()
                     sys.stdout.write("\x1b[c")
                     sys.stdout.flush()
                     deadline = time.monotonic() + timeout
@@ -74,6 +78,8 @@ def probe_sixel_support(*, timeout: float = 0.08) -> bool:
                         else:
                             time.sleep(0.005)
                     supported = bool(_DA1_SIXEL_RE.search(buf))
+                except (OSError, KeyboardInterrupt):
+                    supported = False
                 finally:
                     kernel32.SetConsoleMode(h_in, orig_mode.value)
         else:

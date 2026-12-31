@@ -269,7 +269,9 @@ def _build_hero_panel(
     panel_title.append(" CHIKOO ", style="chikoo.title" if use_color else "")
     panel_title.append(f"v{__version__} ", style="chikoo.muted" if use_color else "")
 
-    wide_dashboard = panel_width >= 112 and use_unicode
+    # Require mathematically enough room so CHIKOO (45) + mascot (24) + divider (3) + right (54)
+    # + padding/borders (6) never wrap into scrambled lines.
+    wide_dashboard = panel_width >= 136 and use_unicode
     if wide_dashboard:
         left_grid = Table.grid(padding=(0, 2))
         if reserve_mascot:
@@ -353,18 +355,26 @@ def _paint_hero_sixel_mascot(
 ) -> None:
     """Paint the native 180x180 Sixel Chikoo Seed Sprite cleanly beside 'C', above the tagline."""
     out = console.file
-    up = max(4, panel_rows - 1)
+    # Measure from exact bottom of the rendered panel: top border (1) + top padding (1) = 2 rows down
+    up = max(4, panel_rows - 2)
     col = _hero_mascot_col(panel_width)
-    out.write(
-        "\x1b[?2026h"
-        "\x1b[s"
-        f"\x1b[{up}A\x1b[{col}G"
-        f"{sixel_data}"
-        "\x1b[u"
-        "\x1b[0m"
-        "\x1b[?2026l"
-    )
-    out.flush()
+    try:
+        out.write(
+            "\x1b[?2026h"
+            "\x1b[s"
+            f"\x1b[{up}A\x1b[{col}G"
+            f"{sixel_data}"
+            "\x1b[u"
+            "\x1b[0m"
+            "\x1b[?2026l"
+        )
+        out.flush()
+    except (OSError, UnicodeEncodeError):
+        try:
+            out.write("\x1b[?2026l\x1b[0m")
+            out.flush()
+        except OSError:
+            pass
 
 
 def _render_compact_header(
@@ -415,7 +425,7 @@ def render_entrance_header(
         )
         return
 
-    panel_w = term_w if term_w >= 112 else min(88, term_w)
+    panel_w = term_w if term_w >= 136 else min(88, term_w)
     panel, _rows = _build_hero_panel(
         wave_pos=None,
         use_color=use_color,
@@ -444,8 +454,8 @@ def show_splash(
         render_entrance_header(console, use_color=use_color, tip=chosen_tip)
         return
 
-    panel_w = term_w if term_w >= 112 else min(88, term_w)
-    hero_sixel = _try_load_hero_sixel(console, animate=animate, use_color=use_color) if panel_w >= 112 else None
+    panel_w = term_w if term_w >= 136 else min(88, term_w)
+    hero_sixel = _try_load_hero_sixel(console, animate=animate, use_color=use_color) if panel_w >= 136 else None
     reserve_mascot = hero_sixel is not None
 
     max_diag = len(WORDMARK_UNICODE[0]) + len(WORDMARK_UNICODE) * 2
@@ -494,7 +504,10 @@ def show_splash(
         console.print(p_final)
 
     if hero_sixel is not None:
-        _paint_hero_sixel_mascot(console, hero_sixel, panel_rows, panel_width=panel_w)
+        # Compute exact rendered row height (never guesses if terminal wrapped a line)
+        render_opts = console.options.update_width(console.width or panel_w)
+        exact_rows = len(console.render_lines(p_final, render_opts, pad=False))
+        _paint_hero_sixel_mascot(console, hero_sixel, exact_rows, panel_width=panel_w)
 
     if show_tip:
         _print_tip_line(console, use_color=use_color, use_unicode=unicode_ok, tip=chosen_tip)

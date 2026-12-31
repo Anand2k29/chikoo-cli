@@ -228,8 +228,15 @@ class DownloadProgressRenderer:
             f"{color_border}{rail}{reset}  {color_muted}{status_line}{reset}"
             "\x1b[?2026l"
         )
-        out.write(buf)
-        out.flush()
+        try:
+            out.write(buf)
+            out.flush()
+        except (OSError, UnicodeEncodeError):
+            try:
+                out.write("\x1b[?2026l\x1b[0m")
+                out.flush()
+            except OSError:
+                pass
 
     def _build_renderable(self, event: ProgressEvent | None) -> Text | Group:
         rail = "│" if self._unicode_ok else "|"
@@ -361,8 +368,11 @@ class DownloadProgressRenderer:
                 except KeyboardInterrupt:
                     pass
             out = self.console.file
-            out.write("\x1b[u\x1b[0J\x1b[0m\x1b[?25h")
-            out.flush()
+            try:
+                out.write("\x1b[?2026l\x1b[u\x1b[0J\x1b[0m\x1b[?25h")
+                out.flush()
+            except OSError:
+                pass
             self._sixel_origin_saved = False
             return
         if (
