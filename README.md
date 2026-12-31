@@ -2,28 +2,29 @@
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/Anand2k29/chikoo-cli/main/docs/assets/chikoo-readme-banner.png"
-       alt="Chikoo CLI - Video and Playlist Downloader"
+       alt="Chikoo CLI - Download, trim, caption and master media"
        width="100%">
 </p>
 
-# Chikoo CLI — Sweetly Simple Video & Playlist Downloads
+# Chikoo CLI — Download, Trim, Caption & Master Media
 
-**Save videos, numbered playlists, and MP3 audio right from your terminal.**
-Pick quality with **estimated file sizes**, choose where to save using a **native folder picker window**,
-and resume interrupted downloads — all through a calm, numbered menu. No flags to memorize.
+**Download, trim, caption & master media — right from your terminal.**
+
+Featuring a **full-width responsive studio dashboard**, the animated **Chikoo Seed Sprite** companion (native **Sixel HD** pixel graphics on Windows Terminal 1.22+ & modern terminals), a **live animated workflow flowchart**, **gradient size bars**, a **native folder/file picker**, and **local MP3/MP4 studio tools** — zero flag memorization required.
 
 [![PyPI](https://img.shields.io/pypi/v/chikoo-cli?color=1faf9a&label=PyPI)](https://pypi.org/project/chikoo-cli/)
 [![Python](https://img.shields.io/pypi/pyversions/chikoo-cli?color=1faf9a)](https://pypi.org/project/chikoo-cli/)
 [![Downloads](https://img.shields.io/pypi/dm/chikoo-cli?color=1faf9a&label=downloads)](https://pypi.org/project/chikoo-cli/)
 [![Tests](https://github.com/Anand2k29/chikoo-cli/actions/workflows/ci.yml/badge.svg)](https://github.com/Anand2k29/chikoo-cli/actions)
 [![License: MIT](https://img.shields.io/badge/license-MIT-1faf9a.svg)](https://github.com/Anand2k29/chikoo-cli/blob/main/LICENSE)
-[![Stars](https://img.shields.io/github/stars/Anand2k29/chikoo-cli?color=1faf9a)](https://github.com/Anand2k29/chikoo-cli/stargazers)
+[![Stars](https://github.com/Anand2k29/chikoo-cli/stargazers)](https://github.com/Anand2k29/chikoo-cli/stargazers)
 ![Platforms](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-1faf9a)
 ![Local-first](https://img.shields.io/badge/privacy-local--first-1faf9a)
 
 <a href="#-install">Install</a> &nbsp;·&nbsp;
-<a href="#-see-it-in-action">Demo</a> &nbsp;·&nbsp;
+<a href="#-meet-the-chikoo-seed-sprite">Mascot</a> &nbsp;·&nbsp;
 <a href="#-what-it-can-do">Features</a> &nbsp;·&nbsp;
+<a href="#-how-to-trim-a-video-clip">Clip Trim</a> &nbsp;·&nbsp;
 <a href="#-command-cheat-sheet">Commands</a> &nbsp;·&nbsp;
 <a href="#-how-chikoo-keeps-things-safe">Safety</a> &nbsp;·&nbsp;
 <a href="#-faq">FAQ</a> &nbsp;·&nbsp;
@@ -37,9 +38,48 @@ pip install chikoo-cli
 chikoo
 ```
 
-> Official PyPI package: **[https://pypi.org/project/chikoo-cli/](https://pypi.org/project/chikoo-cli/)** (latest release in repo: `v0.2.0`)
+> Official PyPI package: **[https://pypi.org/project/chikoo-cli/](https://pypi.org/project/chikoo-cli/)** (current release: `v0.3.0`)
 
-That's it. A numbered menu opens — type a number (or use arrow keys), preview the video & estimated size, pick your folder, and confirm. No cryptic flags to learn.
+---
+
+## Meet the Chikoo Seed Sprite
+
+<table>
+<tr>
+<td align="center" width="32%">
+<img src="https://raw.githubusercontent.com/Anand2k29/chikoo-cli/main/docs/assets/chikoo-seed-sprite.gif"
+     alt="Animated Chikoo Seed Sprite companion"
+     width="180">
+<br>
+<sub><b>Chikoo Seed Sprite</b> — animated companion</sub>
+</td>
+<td valign="middle">
+
+Chikoo's original mascot lives right inside your terminal — greeting you beside the **`CHIKOO`** hero wordmark on startup (`180×180` Sixel HD) and animating smoothly through every download, merge, and compression (`144×144` Sixel HD with flicker-free DEC synchronized output):
+
+- **Initializing** — pops cheerfully out of a cracked chikoo shell
+- **Downloading** — gentle breathing & cozy idle pose
+- **Progressing** — hops alongside your real progress bar
+- **Almost complete** — peeks excitedly near the finish line
+- **Complete** — joyful mid-air celebration jump with glowing mint leaves
+- **Paused / error** — peaceful resting nap *(never hides error text)*
+
+<br>
+<sub>Runs cleanly with <b>zero new runtime dependencies</b>. Automatically falls back to 24-bit half-blocks, 6 classic monospace mascots (Cat, Fish, Bird, Bunny, Turtle, Duck), or plain text on unsupported/non-TTY terminals.</sub>
+
+</td>
+</tr>
+</table>
+
+<details>
+<summary><b>View all 6 Chikoo Seed Sprite poses (sprite sheet)</b></summary>
+<br>
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Anand2k29/chikoo-cli/main/docs/assets/chikoo-seed-sprite-sheet.png"
+       alt="Chikoo Seed Sprite 6-pose sprite sheet"
+       width="680">
+</p>
+</details>
 
 ---
 
@@ -49,20 +89,20 @@ That's it. A numbered menu opens — type a number (or use arrow keys), preview 
 <tr>
 <td valign="top" width="33%">
 
-### Guided & human-friendly
-A numbered menu — press `1`–`7`, `i`, or `0`, or navigate with `↑ / ↓`, `Enter`, and `Esc`. Zero flag memorization required.
+### Full-width studio dashboard
+Expands edge-to-edge on maximized terminals with a centered **`CHIKOO`** wordmark, live **`YOUR WORKSPACE`** snapshot (save path, defaults, real free disk space, **`[C] Clear`** history button), 3-second rotating tips, and a **live animated Workflow flowchart**.
 
 </td>
 <td valign="top" width="33%">
 
-### Visual folder picker
-No typing long paths. Choose **Browse folder (open window)** to pick where your downloads go with your OS file dialog.
+### Smooth gradient size bars
+Before downloading, the quality picker animates proportional **Mint → Sea-Glass → Amber** size bars with honest estimated file sizes per resolution (when reported by the source) and real progress, speed & ETA — never faked.
 
 </td>
 <td valign="top" width="33%">
 
-### Honest size estimates
-Before downloading, Chikoo shows **estimated file sizes per quality** (when reported by the source) and real progress, speed & ETA — never faked.
+### Visual pickers & zero flags
+No typing long paths. Choose **Browse folder / file (open window)** to pick destinations or local MP3/MP4 files using your OS file dialog, or press `1`–`7`, `C`, `i`, `0` directly.
 
 </td>
 </tr>
@@ -70,13 +110,13 @@ Before downloading, Chikoo shows **estimated file sizes per quality** (when repo
 <td valign="top">
 
 ### Playlist-ready & resumable
-Automatic `001 - Title.ext` numbering, optional playlist subfolders, skip-existing archives, and **retry failed items only**.
+Pick specific ranges (`1-5, 8`), automatic `001 - Title.ext` numbering, optional playlist subfolders, archive-backed skip-existing, and **retry failed items only**.
 
 </td>
 <td valign="top">
 
 ### Local-first & private
-Settings, history, and resume archives stay on your computer as atomic JSON. No accounts, no tracking, no cookie scraping.
+Settings, history, and resume archives stay on your computer as atomic JSON. No accounts, no tracking, no cookie scraping, zero silent network calls on launch.
 
 </td>
 <td valign="top">
@@ -90,35 +130,48 @@ Works on Windows, macOS, and Linux with Python 3.10+, plus `--no-animation`, `--
 
 ---
 
-## See It in Action
+## What It Can Do
 
-<div align="center">
+| Menu | Tool | What it does |
+|---|---|---|
+| `1` | **Download a video** | Animated gradient size bars, **clip trim (`01:20–03:45`)**, **subtitles (`en`/`hi`/`auto`)**, cover art, clipboard auto-detect & disk guard |
+| `2` | **Download a playlist** | **Pick specific items (`1-5, 8`)**, `001 - Title.ext` numbering, trim/subs/tags, subfolders & archive resume |
+| `3` | **Extract audio (MP3)** | `128`/`192`/`256`/`320` kbps MP3, **cover art & ID3 tags**, clip trim, FFmpeg bundled & post-playlist merge offer |
+| `4` | **Batch download URLs** | Paste multiple links or load a `.txt` file; validates, deduplicates & tracks every outcome |
+| `5` | **Resume & history** | Inspect recent jobs, resume interrupted downloads, retry failed items only, or delete entries |
+| `6` | **Merge & compress media** | Merge any folder of MP3s (**skip tracks**, gaps, **`loudnorm`**, `.tracklist.txt`), **compress local MP3** (`128`/`96`/`64k mono`) & **compress local MP4** (H.264 CRF `23`/`28`/`32`, never upscales) |
+| `7` | **Settings & updates** | Default folder/quality/format, **6 fallback text mascots** (or random), animation/color toggles, dependency health & **manual PyPI update check** |
+| `C` | **Clear / delete history** | Highlighted amber shortcut on the home screen — delete one saved entry or clear all history safely *(downloaded files stay untouched)* |
+| `i` | **Info & credits** | Responsible use notice, privacy statement & open-source credits |
 
-<img src="https://raw.githubusercontent.com/Anand2k29/chikoo-cli/main/docs/assets/chikoo-demo.gif" alt="Animated demo of Chikoo CLI: wordmark splash, numbered menu, quality selection with estimated sizes, and download progress" width="800">
+---
 
-<br>
-<sub>Illustrative demo of the Chikoo CLI experience — splash, numbered menu, estimated sizes, and live progress.</sub>
+## How to Trim a Video Clip
 
-</div>
+Clip trimming is available inside Menu `1`, `2`, `3`, and `4`:
 
-<table>
-<tr>
-<td align="center" width="33%">
-<strong>1. Paste a link</strong><br>
-<sub>Single video, playlist, audio, or batch URLs</sub>
-</td>
-<td align="center" width="33%">
-<strong>2. Preview &amp; pick</strong><br>
-<sub>See resolutions, estimated sizes &amp; open a folder picker window</sub>
-</td>
-<td align="center" width="33%">
-<strong>3. Download calmly</strong><br>
-<sub>Real progress, safe Ctrl+C &amp; one-step resume</sub>
-</td>
-</tr>
-</table>
+1. Paste your video URL and choose quality, container, filename, and destination folder.
+2. On the **Ready to go** screen, press **`2. Customize extras…`**.
+3. Press **`Space`** (not just `Enter`) to toggle **`[x] 1) Trim clip (start → end)`**, then press **`Enter`**.
+4. Enter start and end timestamps (e.g. `00:20` → `01:05`).
+5. Confirm `Clip 00:20–01:05` appears in the summary, then press **`1. Start download now`**.
 
-<sub>Need to check responsible use or credits? Press <b><code>i</code></b> anytime from the main menu — keeping your startup screen clean and uncluttered.</sub>
+<sub>Requires FFmpeg (bundled automatically via <code>imageio-ffmpeg</code>) and a seekable stream.</sub>
+
+---
+
+## Fallback Text Mascots
+
+On terminals without raster graphics support, pick your favorite fixed-width monospace companion in **Menu `7` → Progress mascot** (or **Random**):
+
+| Mascot | Moving Frame | Waiting / Stalled |
+|---|---|---|
+| **Trotting Cat** *(default)* | `ฅ^•ﻌ•^ฅ` → `=^•ﻌ•^=` → `ヾ^•ﻌ•^` | `(=-ω-)z` |
+| **Swimming Fish** | `><(((°>` → `><(((*>` → `><(((º>` | `><(((->` |
+| **Flapping Bird** | `~(°v°)~` → `-(°^°)-` → `_(°v°)_` | `(•-•)` |
+| **Hopping Bunny** | `(\_/)` → `(/_\)` → `(•.•)` | `(-.-)z` |
+| **Cruising Turtle** | `~(__)o>` → `~[__]o>` → `~(__)•>` | `~(__)-z` |
+| **Waddling Duck** | `>(.)__` → `>(•)__` → `>(o)__` | `>(-)zz` |
 
 ---
 
@@ -142,11 +195,9 @@ chikoo
 > ```powershell
 > py -m chikoo --setup-path
 > ```
-> It asks for your confirmation and adds Python's `Scripts` folder to your **User PATH** so `chikoo` works in every new terminal. (Or just run `py -m chikoo` anytime — and `pipx install chikoo-cli` handles `PATH` automatically too.)
+> It asks for your confirmation and adds Python's `Scripts` folder to your **User PATH** so `chikoo` works in every new terminal. (Or use `pipx install chikoo-cli`, which manages `PATH` automatically.)
 
-### Updating / Upgrading Chikoo
-
-Already have Chikoo installed? Upgrade to the latest release from PyPI with one command:
+### Upgrading to `v0.3.0`
 
 - **Standard (`pip`):**
   ```bash
@@ -162,7 +213,7 @@ Already have Chikoo installed? Upgrade to the latest release from PyPI with one 
   pipx upgrade chikoo-cli
   ```
 
-Verify your updated version:
+Verify your version:
 ```bash
 chikoo --version
 ```
@@ -178,11 +229,11 @@ cd chikoo-cli
 python -m venv .venv
 ```
 
-Activate the environment:
+Activate:
 - **Windows (PowerShell):** `.\.venv\Scripts\Activate.ps1`
 - **macOS / Linux:** `source .venv/bin/activate`
 
-Then install in editable mode:
+Install editable with dev tools:
 ```bash
 python -m pip install -e ".[dev]"
 chikoo
@@ -192,27 +243,12 @@ chikoo
 
 ---
 
-## What It Can Do
-
-| Menu | Tool | What it does |
-|---|---|---|
-| `1` | **Single video** | Previews title, source, duration & detected resolutions with estimated file sizes per quality |
-| `2` | **Playlist** | Shows item count, adds `001 - Title.ext` / `01 - Title.ext` numbering, supports subfolders & resume |
-| `3` | **Extract audio (MP3)** | Converts video/playlist audio to MP3 at `128`, `192`, `256`, or `320` kbps (FFmpeg bundled automatically) |
-| `4` | **Batch URLs** | Paste multiple links or load a `.txt` file; validates, deduplicates & tracks every outcome |
-| `5` | **Resume / history** | Inspect recent jobs, resume interrupted downloads, retry failed items only, or delete entries |
-| `6` | **Merge MP3s into one file** | Combines songs sequentially from any folder (or after MP3 playlist download) with quality/size presets, gaps, `.tracklist.txt` & safe originals handling |
-| `7` | **Settings & health** | Set default folder, quality, container, animation & colors; check optional dependencies |
-| `i` | **Info & credits** | View responsible use notice, privacy statement & open-source credits |
-
----
-
 ## Command Cheat Sheet
 
 | Command | Description |
 |---|---|
-| `chikoo` | Launch the interactive CLI with the brief wordmark animation |
-| `chikoo --no-animation` | Static banner and plain progress output |
+| `chikoo` | Launch the full-width interactive dashboard |
+| `chikoo --no-animation` | Static banner, static bars, and plain progress output |
 | `chikoo --no-color` | Disable terminal colors (also honors `NO_COLOR`) |
 | `chikoo --debug` | Show scrubbed technical details when errors occur |
 | `chikoo --help` | Show CLI flags and usage help |
@@ -220,7 +256,9 @@ chikoo
 | `py -m chikoo --setup-path` | Add Python's `Scripts` folder to Windows User `PATH` (asks first) |
 | `python -m chikoo` | Run as a Python module |
 
-**Keyboard shortcuts:** `1`–`9` quick-select · `↑ / ↓` navigate · `Enter` confirm · `Esc` back · `i` info & credits · `0` exit · `Ctrl+C` safely cancel/pause.
+**Keyboard shortcuts:** `1`–`7` quick jump · `↑ / ↓` navigate · `Enter` confirm · `Space` toggle extras/tracks · **`C` clear/delete history** · `Esc` back · `i` info & credits · `0` exit · `Ctrl+C` safely cancel/pause.
+
+**Companion backend override (optional):** set `CHIKOO_COMPANION_BACKEND=sixel|halfblock|kitty|none` if you want to test or force a specific renderer.
 
 ---
 
@@ -228,31 +266,20 @@ chikoo
 
 | Concern | How Chikoo handles it |
 |---|---|
-| Accidental downloads or overwrites | Shows a full confirmation summary before starting and skips existing files by default |
+| Accidental downloads or overwrites | Shows a full confirmation summary before starting and asks before overwriting existing files |
 | Interrupted downloads | `Ctrl+C` stops safely, keeps partial `.part` files & archive state so you can resume from menu `5` |
 | Tricky filenames & path traversal | Sanitizes Windows-illegal characters, reserved device names (`CON`, `NUL`, ...), `..`, and long titles |
 | Privacy & credentials | Never reads browser cookies automatically, never stores passwords/tokens, scrubs secrets from logs |
 | Legal boundaries | Does not bypass DRM, paywalls, or access controls |
 | System modifications | Never installs external tools or modifies `PATH` without your consent |
 
-### Chikoo vs. the alternatives
-
-| | Raw CLI flags | One-off scripts | **Chikoo** |
-|---|:---:|:---:|:---:|
-| Numbered interactive menus | — | — | Yes |
-| Native folder picker window | — | — | Yes |
-| Estimated size per quality | manual lookup | usually not | Yes |
-| Playlist numbering & resume | manual flags | easy to break | Yes |
-| Honest progress, speed & ETA | varies | varies | Yes |
-| Local-first history & retry | — | — | Yes |
-
 ---
 
 ## Optional External Tools
 
-Chikoo automatically installs its Python dependencies — including **`yt-dlp[default]`** (with `yt-dlp-ejs`) and a **bundled FFmpeg binary** via `imageio-ffmpeg` — so merging 1080p+/4K MP4 and MP3 conversion work **out of the box** with just `pip install chikoo-cli`!
+Chikoo automatically installs its Python dependencies — including **`yt-dlp[default]`** (with `yt-dlp-ejs`) and a **bundled FFmpeg binary** via `imageio-ffmpeg` — so merging 1080p+/4K MP4, trimming clips, MP3 conversion, MP3 merging, and local MP3/MP4 compression work **out of the box** with just `pip install chikoo-cli`.
 
-Open menu **`7` (Settings & dependency check)** anytime to see what's detected:
+Open menu **`7` (Settings & updates)** anytime to check:
 - **FFmpeg** — auto-detected from your system `PATH` first, or falls back to the wheel-bundled `imageio-ffmpeg` binary automatically.
 - **JS runtime (Deno / Node.js / Bun)** — optional; recommended on some systems for current YouTube extraction support. See [docs/dependencies.md](docs/dependencies.md).
 
@@ -262,47 +289,32 @@ Open menu **`7` (Settings & dependency check)** anytime to see what's detected:
 
 <details>
 <summary><b>Does Chikoo work without typing folder paths?</b></summary>
-
 <br>
+Yes! When choosing a destination or local MP3/MP4 file, pick <b>Browse folder / file (open window)</b> to select visually using your OS file dialog. On headless terminals without a display, Chikoo gracefully falls back to typed paths.
+</details>
 
-Yes! When choosing a destination, select **`1. Browse folder (open window)`** to pick a folder visually using your OS file dialog. If you're on a headless terminal without a display, Chikoo gracefully falls back to Default / Current / manual path.
-
+<details>
+<summary><b>Why doesn't the Chikoo Seed Sprite show in my terminal?</b></summary>
+<br>
+Native smooth pixels require a Sixel-capable terminal (Windows Terminal 1.22+, WezTerm, foot, xterm, mlterm, konsole). Older consoles automatically fall back to 24-bit half-blocks or classic monospace mascots. You can also test forcing Sixel with <code>CHIKOO_COMPANION_BACKEND=sixel</code>.
 </details>
 
 <details>
 <summary><b>Why doesn't every video show an estimated file size?</b></summary>
-
 <br>
-
 Chikoo only shows estimated sizes when the source actually reports file sizes or bitrates/duration. It never invents or guesses fake numbers.
-
 </details>
 
 <details>
 <summary><b>Will Chikoo read my browser cookies or upload my history?</b></summary>
-
 <br>
-
 No. Chikoo never reads browser cookies automatically and sends no telemetry or history anywhere. All settings, history, and resume archives stay locally on your device.
-
 </details>
 
 <details>
-<summary><b>Is it free and legal to use?</b></summary>
-
+<summary><b>Does deleting history delete my downloaded files?</b></summary>
 <br>
-
-Chikoo is free, open-source software under the [MIT License](https://github.com/Anand2k29/chikoo-cli/blob/main/LICENSE). Only download content you own, are authorized to download, or where the source/service permits it. Chikoo does not bypass DRM or access controls.
-
-</details>
-
-<details>
-<summary><b>Does it work on macOS and Linux too?</b></summary>
-
-<br>
-
-Yes — Windows, macOS, and Linux with Python 3.10 or newer.
-
+Never. Pressing <b><code>C</code></b> (or deleting entries in Menu <code>5</code>) removes only the local job record — your downloaded media files stay untouched.
 </details>
 
 ---
@@ -311,49 +323,20 @@ Yes — Windows, macOS, and Linux with Python 3.10 or newer.
 
 <details>
 <summary><b><code>chikoo</code> is "not recognized"</b></summary>
-
 <br>
-
-- On Windows, run `py -m chikoo` or ensure Python's `Scripts` folder is on your `PATH`.
-- Close and reopen your terminal after installing so `PATH` refreshes.
-
-</details>
-
-<details>
-<summary><b>MP3 extraction says FFmpeg is not detected</b></summary>
-
-<br>
-
-Install FFmpeg (see [docs/dependencies.md](docs/dependencies.md)) and restart your terminal.
-
+On Windows, run <code>py -m chikoo --setup-path</code> and reopen your terminal so <code>PATH</code> refreshes.
 </details>
 
 <details>
 <summary><b>Download fails with HTTP 403 or extractor errors</b></summary>
-
 <br>
-
-Update `yt-dlp` (`python -m pip install --upgrade "yt-dlp[default]"`), ensure a JS runtime (`deno`, `node`, or `bun`) is available, or run `chikoo --debug` to inspect scrubbed error details. See [docs/troubleshooting.md](docs/troubleshooting.md).
-
+Update <code>yt-dlp</code> (<code>python -m pip install --upgrade "yt-dlp[default]"</code>), ensure a JS runtime (<code>deno</code>, <code>node</code>, or <code>bun</code>) is available, or run <code>chikoo --debug</code> to inspect scrubbed error details. See <a href="docs/troubleshooting.md">docs/troubleshooting.md</a>.
 </details>
 
 <details>
 <summary><b>Colors or animations look strange in an old console</b></summary>
-
 <br>
-
-Run `chikoo --no-animation --no-color`, or set `NO_COLOR=1` and `CHIKOO_NO_ANIMATION=1`.
-
-</details>
-
-<details>
-<summary><b>Update or uninstall</b></summary>
-
-<br>
-
-- **Update:** `pip install --upgrade chikoo-cli`
-- **Uninstall:** `pip uninstall chikoo-cli`
-
+Run <code>chikoo --no-animation --no-color</code>, or set <code>NO_COLOR=1</code> and <code>CHIKOO_NO_ANIMATION=1</code>.
 </details>
 
 ---
@@ -363,10 +346,10 @@ Run `chikoo --no-animation --no-color`, or set `NO_COLOR=1` and `CHIKOO_NO_ANIMA
 Chikoo is an independent open-source project built on top of great community libraries:
 
 - [yt-dlp](https://github.com/yt-dlp/yt-dlp) — underlying media extraction engine
-- [Rich](https://github.com/Textualize/rich) — terminal panels, tables, and live progress UI
-- [Questionary](https://github.com/tmbo/questionary) — keyboard-first interactive prompts
+- [Rich](https://github.com/Textualize/rich) — terminal panels, tables, and live layout engine
+- [Questionary](https://github.com/tmbo/questionary) & [prompt_toolkit](https://github.com/prompt-toolkit/python-prompt-toolkit) — keyboard-first prompts & live menus
 - [Platformdirs](https://github.com/platformdirs/platformdirs) — cross-platform config & data directories
-- [FFmpeg](https://ffmpeg.org/) & FFprobe — external media merging and audio conversion
+- [FFmpeg](https://ffmpeg.org/) (bundled via `imageio-ffmpeg`) — media merging, trimming, normalization & compression
 
 <sub>Chikoo is not affiliated with or endorsed by YouTube, Google, yt-dlp, or FFmpeg.</sub>
 
@@ -375,10 +358,9 @@ Chikoo is an independent open-source project built on top of great community lib
 ## Contributing, Ideas & Suggestions
 
 We are **open to suggestions, ideas, bug reports, and pull requests**!
-Found a bug or have a great idea to make Chikoo even better?
 
 - **[Report a bug or share an idea](https://github.com/Anand2k29/chikoo-cli/issues/new)**
-- **Read [CONTRIBUTING.md](https://github.com/Anand2k29/chikoo-cli/blob/main/CONTRIBUTING.md)** for our rules, local setup, PR checklist, and review/merge process
+- **Read [CONTRIBUTING.md](https://github.com/Anand2k29/chikoo-cli/blob/main/CONTRIBUTING.md)** for setup, rules, PR checklist, and review/merge process
 
 ```bash
 git clone https://github.com/Anand2k29/chikoo-cli.git
@@ -388,7 +370,7 @@ ruff check src tests
 pytest
 ```
 
-Default unit tests mock media extraction and make **zero network calls**. See [CHANGELOG.md](CHANGELOG.md) for release notes.
+Default unit tests make **zero network calls**. See [CHANGELOG.md](CHANGELOG.md) for release notes.
 
 ## Support the Project
 

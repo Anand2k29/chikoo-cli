@@ -81,32 +81,51 @@ def render_preview_panel(console: Console, preview: MediaPreview) -> None:
     )
 
 
+def build_mini_bar(value: int | None, max_value: int, *, width: int = 10, unicode_ok: bool = True) -> str:
+    """Build a crisp proportional size bar (`━━━━━─────`) when size is known."""
+    if value is None or value <= 0 or max_value <= 0:
+        return ""
+    filled = max(1, min(width, int(round((value / max_value) * width))))
+    full_ch = "━" if unicode_ok else "#"
+    empty_ch = "─" if unicode_ok else "-"
+    return f"{full_ch * filled}{empty_ch * (width - filled)}"
+
+
 def render_job_confirmation(
     console: Console,
     *,
     label: str,
     url_or_count: str,
     options: DownloadOptions,
+    estimated_bytes: int | None = None,
+    free_bytes: int | None = None,
 ) -> None:
     """Show final download plan summary before requesting user confirmation."""
     mode = f"Audio MP3 ({options.audio_bitrate} kbps)" if options.audio_only else f"{options.quality} / {options.container.upper()}"
+    if estimated_bytes:
+        mode = f"{mode}  ({format_file_size(estimated_bytes)})"
+    extras = options.active_extras_summary
+    extras_text = " · ".join(extras) if extras else "None (default)"
     lines = [
-        f"[chikoo.title]Task:[/chikoo.title] {label}",
-        f"[chikoo.title]Target:[/chikoo.title] {url_or_count}",
-        f"[chikoo.title]Format:[/chikoo.title] {mode}",
-        f"[chikoo.title]Destination:[/chikoo.title] {options.output_dir}",
-        f"[chikoo.title]Skip existing:[/chikoo.title] {'Yes' if options.skip_existing else 'No'}",
-        f"[chikoo.title]Note:[/chikoo.title] [chikoo.muted]{format_selector_note(options)}[/chikoo.muted]",
+        f"[chikoo.title]Task:[/chikoo.title]        {markup_escape(label)}",
+        f"[chikoo.title]Target:[/chikoo.title]      {markup_escape(url_or_count)}",
+        f"[chikoo.title]Format:[/chikoo.title]      {markup_escape(mode)}",
+        f"[chikoo.title]Destination:[/chikoo.title] {markup_escape(str(options.output_dir))}",
+        f"[chikoo.title]Extras:[/chikoo.title]      {markup_escape(extras_text)}",
+        f"[chikoo.title]Skip exist.:[/chikoo.title] {'Yes' if options.skip_existing else 'No'}",
     ]
+    if free_bytes is not None:
+        lines.append(f"[chikoo.title]Disk free:[/chikoo.title]   {format_file_size(free_bytes).lstrip('~')}")
+    lines.append(f"[chikoo.title]Note:[/chikoo.title]        [chikoo.muted]{markup_escape(format_selector_note(options))}[/chikoo.muted]")
     if options.is_playlist:
         lines.append(
-            f"[chikoo.title]Numbering:[/chikoo.title] {options.numbering_style}  •  "
+            f"[chikoo.title]Numbering:[/chikoo.title]   {options.numbering_style}  •  "
             f"Playlist folder: {'Yes' if options.playlist_subfolder else 'No'}"
         )
     console.print(
         Panel(
             "\n".join(lines),
-            title="Confirm Download Plan",
+            title="Ready to Download",
             border_style="chikoo.warn",
             padding=(0, 2),
         )
@@ -217,11 +236,13 @@ def render_merge_confirmation(
     dur_text = format_timestamp(tot_dur) if tot_dur is not None else "Unknown"
     size_text = format_file_size(estimated_bytes) if estimated_bytes else "Unknown"
     gap_text = f"{options.gap_seconds:g}s" if options.gap_seconds > 0 else "0s (gapless)"
+    norm_text = "On (loudnorm · ~2× slower)" if options.normalize_volume else "Off"
 
     lines = [
         f"[chikoo.title]Tracks:[/chikoo.title]       {len(options.tracks)} MP3 files ({markup_escape(order_label)})",
         f"[chikoo.title]Quality:[/chikoo.title]      {markup_escape(mode)}",
         f"[chikoo.title]Silence gap:[/chikoo.title]  {gap_text}",
+        f"[chikoo.title]Normalize:[/chikoo.title]    {norm_text}",
         f"[chikoo.title]Total length:[/chikoo.title] {dur_text}   •   [chikoo.title]Estimated size:[/chikoo.title] {size_text}",
         f"[chikoo.title]Output file:[/chikoo.title]  {markup_escape(str(options.output_path))}",
     ]

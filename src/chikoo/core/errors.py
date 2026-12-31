@@ -70,7 +70,7 @@ def friendly_error_message(exc: BaseException, *, debug: bool = False) -> str:
         )
     elif "private video" in lower:
         advice = "This video is private and cannot be downloaded without authorization."
-    elif "members-only" in lower or "sign in" in lower or "age" in lower and "confirm" in lower:
+    elif "members-only" in lower or "sign in" in lower or ("age" in lower and "confirm" in lower):
         advice = (
             "This content requires sign-in or special authorization. "
             "Chikoo does not automatically read browser cookies or bypass access controls."

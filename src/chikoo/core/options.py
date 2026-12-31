@@ -21,6 +21,57 @@ _QUALITY_HEIGHT_MAP: dict[str, int | None] = {
     "best": None,
 }
 _SAFE_TEMPLATE_RE = re.compile(r"^[a-zA-Z0-9_\-\.\(\)%\s\[\]/]+$")
+_PLAYLIST_ITEMS_RE = re.compile(r"^\d+(?:\s*-\s*\d+)?(?:\s*,\s*\d+(?:\s*-\s*\d+)?)*$")
+_SUBTITLE_LANG_RE = re.compile(r"^(?:auto|[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,4})?)$")
+
+
+def parse_timestamp_seconds(raw: str) -> int:
+    """Parse `SS`, `MM:SS`, or `HH:MM:SS` into non-negative seconds."""
+    text = (raw or "").strip()
+    if not text:
+        raise ValidationError("Timestamp cannot be empty.")
+    parts = text.split(":")
+    if len(parts) > 3 or not all(p.isdigit() for p in parts):
+        raise ValidationError(f"Invalid timestamp '{text}'. Use SS, MM:SS, or HH:MM:SS.")
+    nums = [int(p) for p in parts]
+    if len(nums) == 1:
+        return nums[0]
+    if len(nums) == 2:
+        if nums[1] >= 60:
+            raise ValidationError(f"Invalid seconds in '{text}'.")
+        return nums[0] * 60 + nums[1]
+    if nums[1] >= 60 or nums[2] >= 60:
+        raise ValidationError(f"Invalid minutes/seconds in '{text}'.")
+    return nums[0] * 3600 + nums[1] * 60 + nums[2]
+
+
+def validate_clip_range(start_raw: str, end_raw: str) -> tuple[int, int]:
+    """Validate a `(start_seconds, end_seconds)` clip trim range."""
+    start_s = parse_timestamp_seconds(start_raw)
+    end_s = parse_timestamp_seconds(end_raw)
+    if end_s <= start_s:
+        raise ValidationError("Clip end time must be after the start time.")
+    return start_s, end_s
+
+
+def validate_playlist_items(raw: str) -> str:
+    """Validate a playlist item selection string such as `1-5, 8`."""
+    text = (raw or "").strip()
+    if not text:
+        return ""
+    if not _PLAYLIST_ITEMS_RE.match(text):
+        raise ValidationError("Use numbers or ranges like '1-5' or '1-3, 7, 10'.")
+    return re.sub(r"\s+", "", text)
+
+
+def validate_subtitle_lang(raw: str) -> str:
+    """Validate a subtitle selector (`''`, `'auto'`, `'en'`, `'hi'`, `'en-US'`, etc.)."""
+    text = (raw or "").strip().lower()
+    if not text or text == "off":
+        return ""
+    if not _SUBTITLE_LANG_RE.match(text):
+        raise ValidationError("Use a short language code like 'en', 'hi', or 'auto'.")
+    return text
 
 
 @dataclass(frozen=True)
@@ -43,6 +94,14 @@ class DownloadOptions:
     ffmpeg_available: bool = True
     ffmpeg_location: str | None = None
     debug: bool = False
+    # Optional Wave 1 extras (all off by default to preserve Express flow)
+    clip_start: str = ""
+    clip_end: str = ""
+    subtitle_lang: str = ""
+    embed_subtitles: bool = True
+    embed_metadata: bool = False
+    embed_thumbnail: bool = False
+    playlist_items: str = ""
 
     def __post_init__(self) -> None:
         if self.quality not in _QUALITY_HEIGHT_MAP:
@@ -54,6 +113,31 @@ class DownloadOptions:
         if self.numbering_style not in {"pad3", "pad2", "title", "custom"}:
             raise ValidationError(f"Unsupported numbering style: {self.numbering_style}")
         validate_filename_template(self.filename_template)
+        if self.clip_start or self.clip_end:
+            validate_clip_range(self.clip_start, self.clip_end)
+        if self.subtitle_lang:
+            validate_subtitle_lang(self.subtitle_lang)
+        if self.playlist_items:
+            validate_playlist_items(self.playlist_items)
+
+    @property
+    def active_extras_summary(self) -> list[str]:
+        """Short human-readable tags for enabled optional extras."""
+        tags: list[str] = []
+        if self.clip_start and self.clip_end:
+            tags.append(f"Clip {self.clip_start}–{self.clip_end}")
+        if self.playlist_items:
+            tags.append(f"Items {validate_playlist_items(self.playlist_items)}")
+        if self.subtitle_lang:
+            tags.append("Subs (auto)" if self.subtitle_lang == "auto" else f"Subs ({self.subtitle_lang})")
+        if self.embed_thumbnail or self.embed_metadata:
+            parts = []
+            if self.embed_thumbnail:
+                parts.append("art")
+            if self.embed_metadata:
+                parts.append("tags")
+            tags.append(" + ".join(parts).capitalize())
+        return tags
 
 
 def validate_url(raw_url: str) -> str:
@@ -256,16 +340,50 @@ def build_ydl_opts(
     if options.ffmpeg_location:
         ydl_opts["ffmpeg_location"] = options.ffmpeg_location
 
+    postprocessors: list[dict[str, Any]] = []
     if options.audio_only:
-        ydl_opts["postprocessors"] = [
+        postprocessors.append(
             {
                 "key": "FFmpegExtractAudio",
                 "preferredcodec": "mp3",
                 "preferredquality": options.audio_bitrate,
             }
-        ]
+        )
     elif options.ffmpeg_available and options.container in {"mp4", "mkv", "webm"}:
         ydl_opts["merge_output_format"] = options.container
+
+    if options.playlist_items:
+        ydl_opts["playlist_items"] = validate_playlist_items(options.playlist_items)
+
+    if options.clip_start and options.clip_end:
+        start_s, end_s = validate_clip_range(options.clip_start, options.clip_end)
+        # Lazy import avoids pulling yt-dlp on startup
+        from yt_dlp.utils import download_range_func
+
+        ydl_opts["download_ranges"] = download_range_func(None, [(start_s, end_s)])
+        ydl_opts["force_keyframes_at_cuts"] = True
+
+    if options.subtitle_lang:
+        lang = validate_subtitle_lang(options.subtitle_lang)
+        ydl_opts["writesubtitles"] = True
+        if lang == "auto":
+            ydl_opts["writeautomaticsub"] = True
+            ydl_opts["subtitleslangs"] = ["en", "en.*"]
+        else:
+            ydl_opts["writeautomaticsub"] = True
+            ydl_opts["subtitleslangs"] = [lang]
+        if options.embed_subtitles and options.ffmpeg_available and not options.audio_only:
+            ydl_opts["embedsubtitles"] = True
+
+    if options.embed_metadata and options.ffmpeg_available:
+        postprocessors.append({"key": "FFmpegMetadata", "add_metadata": True})
+
+    if options.embed_thumbnail and options.ffmpeg_available:
+        ydl_opts["writethumbnail"] = True
+        postprocessors.append({"key": "EmbedThumbnail"})
+
+    if postprocessors:
+        ydl_opts["postprocessors"] = postprocessors
 
     if progress_hooks:
         ydl_opts["progress_hooks"] = progress_hooks

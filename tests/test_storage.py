@@ -89,3 +89,59 @@ def test_history_store_crud_and_jobs_resume(tmp_path: Path) -> None:
     )
     store.clear()
     assert store.list_jobs() == []
+
+
+def test_quick_clear_history_flow_deletes_one_and_all(tmp_path: Path, monkeypatch) -> None:
+    import io
+
+    from rich.console import Console
+
+    from chikoo.cli import ChikooApp
+    from chikoo.ui.theme import build_rich_theme
+
+    store = HistoryStore(path=tmp_path / "history.json", data_dir=tmp_path / "data")
+    j1 = create_job(
+        job_type="video",
+        source_url="https://example.com/1",
+        title="First Video",
+        output_dir=tmp_path,
+        quality="720p",
+        container="mp4",
+        audio_bitrate="192",
+        numbering_style="title",
+        filename_template="%(title).120s.%(ext)s",
+        playlist_subfolder=False,
+        skip_existing=True,
+        history_store=store,
+    )
+    j2 = create_job(
+        job_type="playlist",
+        source_url="https://example.com/2",
+        title="Second Playlist",
+        output_dir=tmp_path,
+        quality="1080p",
+        container="mp4",
+        audio_bitrate="192",
+        numbering_style="pad3",
+        filename_template="%(title).120s.%(ext)s",
+        playlist_subfolder=True,
+        skip_existing=True,
+        history_store=store,
+    )
+
+    app = ChikooApp(history_store=store, no_animation=True, no_color=True)
+    app.console = Console(file=io.StringIO(), theme=build_rich_theme(), no_color=True)
+
+    # Delete one specific entry (exercises job.title / job.job_id)
+    choices = iter(["one", j1.job_id])
+    monkeypatch.setattr("chikoo.ui.prompts.select_numbered", lambda *a, **k: next(choices))
+    monkeypatch.setattr("chikoo.ui.prompts.ask_confirm", lambda *a, **k: True)
+    app._flow_quick_clear_history()
+    remaining = store.list_jobs()
+    assert len(remaining) == 1 and remaining[0].job_id == j2.job_id
+
+    # Clear all remaining entries
+    monkeypatch.setattr("chikoo.ui.prompts.select_numbered", lambda *a, **k: "all")
+    app._flow_quick_clear_history()
+    assert store.list_jobs() == []
+

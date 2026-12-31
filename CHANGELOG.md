@@ -5,6 +5,26 @@ All notable changes to **Chikoo CLI** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.0] - 2026-12-31
+
+### Added
+- **New tagline & capability identity:** *"Download, trim, caption & master media — right from your terminal."* with entrance capability strip & rotating `✦ Tip` discovery line (no FFmpeg/`yt-dlp`/Node clutter on launch).
+- **Combined Option B + C `clack`-style vertical rail menu** with live two-column feature preview cards on wide terminals (auto-collapsing cleanly on narrow/non-TTY consoles).
+- **6 monospace animated progress mascots** (`Trotting Cat`, `Swimming Fish`, `Flapping Bird`, `Hopping Bunny`, `Cruising Turtle`, `Waddling Duck` + `Random` picker in Menu `7`). Shows honest progress for known size, `Downloading unknown size` bounce while chunks arrive, and resting/sleeping pose when stalled — plus ASCII-only fallbacks.
+- **Action Hub + Progressive Disclosure Extras drawer** (`Enter` starts immediately; `2` opens optional checkboxes for `Trim clip`, `Playlist item range`, `Subtitles`, and `Cover art & metadata tags`).
+- **Clip / timestamp trim downloader** (`SS`, `MM:SS`, `HH:MM:SS` via `yt-dlp` `download_ranges` + `force_keyframes_at_cuts`).
+- **Subtitles / captions toggle** (`en`, `hi`, `auto`, or custom language code).
+- **Cover art & metadata tagging** (`FFmpegMetadata` + `EmbedThumbnail`).
+- **Playlist item range selector** (e.g. `1-5, 8`).
+- **Clipboard URL auto-detect** (lazy `tkinter` check on download entry; zero startup cost).
+- **Local disk-space guard** before starting downloads (already in MP3 merge).
+- **Manual, consent-based PyPI update checker** (`core/updates.py`) inside Menu `7` — zero hidden network calls on launch.
+- **MP3 Merger & Local Compression Studio (Menu `6`):** interactive spacebar track skip/exclude, optional **`loudnorm` volume normalization**, **Compress local MP3** (`128k`/`96k`/`64k mono` with real size estimates), and **Compress local MP4** (`libx264` CRF `23`/`28`/`32`, optional resolution cap that never upscales, honest before/after `% saved` summary, originals kept safe!).
+- **New unit tests** (`tests/test_v030_features.py`, `tests/test_media_compress.py`).
+
+### Changed
+- **~3.3×–3.9× faster startup latency** via lazy imports in `cli.py` and removing eager `check_dependencies()` from launch (`chikoo --version`: `671 ms → 173 ms`; full launch: `2,697 ms → 807 ms`).
+
 ## [0.2.0] - 2026-12-31
 
 ### Added

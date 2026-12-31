@@ -20,6 +20,7 @@ VALID_QUALITIES = frozenset({"480p", "720p", "1080p", "1440p", "2160p", "best"})
 VALID_CONTAINERS = frozenset({"mp4", "mkv", "webm", "best"})
 VALID_AUDIO_BITRATES = frozenset({"128", "192", "256", "320"})
 VALID_NUMBERING_STYLES = frozenset({"pad3", "pad2", "title", "custom"})
+VALID_MASCOTS = frozenset({"cat", "fish", "bird", "bunny", "turtle", "duck", "random"})
 
 
 def _default_output_dir_str() -> str:
@@ -61,6 +62,7 @@ class Settings:
     playlist_subfolder: bool = True
     animation_enabled: bool = True
     color_enabled: bool = True
+    mascot: str = "cat"
     skip_existing: bool = True
     first_run_completed: bool = False
     debug_mode: bool = False
@@ -75,6 +77,8 @@ class Settings:
             self.default_audio_bitrate = "192"
         if self.numbering_style not in VALID_NUMBERING_STYLES:
             self.numbering_style = "pad3"
+        if self.mascot not in VALID_MASCOTS:
+            self.mascot = "cat"
         if not self.default_output_dir or not isinstance(self.default_output_dir, str):
             self.default_output_dir = _default_output_dir_str()
         if not self.filename_template or ".." in self.filename_template:

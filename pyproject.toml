@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "chikoo-cli"
-version = "0.2.0"
-description = "Sweetly simple video & playlist downloads — an animated, keyboard-first terminal CLI powered by yt-dlp."
+version = "0.3.0"
+description = "Download, trim, caption & master media — a modern, animated, keyboard-first terminal CLI with MP3 merging and size estimates."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -66,9 +66,19 @@ Changelog = "https://github.com/Anand2k29/chikoo-cli/blob/main/CHANGELOG.md"
 
 [tool.setuptools]
 package-dir = { "" = "src" }
+include-package-data = false
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+chikoo = [
+    "assets/chikoo_sprite/frames.bin.gz",
+    "assets/chikoo_sprite/sixel_hd.json.gz",
+    "assets/chikoo_sprite/hero_sixel.txt.gz",
+    "assets/chikoo_sprite/manifest.json",
+    "assets/chikoo_sprite/chikoo_seed_sprite.gif",
+]
 
 [tool.ruff]
 target-version = "py310"

@@ -1,15 +1,18 @@
-"""Chikoo CLI — Sweetly simple video & playlist downloads."""
+"""Chikoo CLI — Download, trim, caption & master media — right from your terminal."""
 
 from __future__ import annotations
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 APP_NAME = "Chikoo"
 APP_DISPLAY_NAME = "Chikoo CLI"
 PACKAGE_NAME = "chikoo-cli"
 CLI_COMMAND = "chikoo"
-TAGLINE = "Sweetly simple video & playlist downloads."
+TAGLINE = "Download, trim, caption & master media — right from your terminal."
 WORDMARK_TITLE = "CHIKOO"
-WORDMARK_SUBTITLE = "SWEETLY SIMPLE VIDEO & PLAYLIST DOWNLOADS"
+WORDMARK_SUBTITLE = "MEDIA DOWNLOADS, CLIPS & AUDIO STUDIO"
+CAPABILITY_STRIP = (
+    "Clips · Subtitles · Cover Art · Ranges · MP3 Merge · MP3/MP4 Compress"
+)
 
 __all__ = [
     "__version__",
@@ -20,4 +23,5 @@ __all__ = [
     "TAGLINE",
     "WORDMARK_TITLE",
     "WORDMARK_SUBTITLE",
+    "CAPABILITY_STRIP",
 ]

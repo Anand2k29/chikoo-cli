@@ -139,6 +139,30 @@ def ensure_directory(path: Path) -> Path:
     return path
 
 
+def read_clipboard_text() -> str | None:
+    """Safely read clipboard text via stdlib Tkinter (returns None when unavailable).
+
+    Called lazily only when entering a download flow — zero startup latency.
+    """
+    if not is_interactive_terminal():
+        return None
+    root = None
+    try:
+        import tkinter as tk
+
+        root = tk.Tk()
+        root.withdraw()
+        text = root.clipboard_get()
+        cleaned = str(text).strip()
+        return cleaned if cleaned else None
+    except Exception:
+        return None
+    finally:
+        if root is not None:
+            with contextlib.suppress(Exception):
+                root.destroy()
+
+
 def pick_directory(
     initial_dir: Path | None = None,
     *,
@@ -169,6 +193,46 @@ def pick_directory(
             title=title,
             initialdir=start,
             mustexist=False,
+        )
+        if not selected:
+            return None, True
+        return Path(selected).resolve(strict=False), True
+    except Exception:
+        return None, False
+    finally:
+        if root is not None:
+            with contextlib.suppress(Exception):
+                root.destroy()
+
+
+def pick_file(
+    initial_dir: Path | None = None,
+    *,
+    title: str = "Select media file",
+    filetypes: list[tuple[str, str]] | None = None,
+) -> tuple[Path | None, bool]:
+    """Open a native OS file-picker dialog via Tkinter.
+
+    Returns `(selected_path, dialog_available)`.
+    """
+    try:
+        import tkinter as tk
+        from tkinter import filedialog
+    except Exception:
+        return None, False
+
+    root = None
+    try:
+        root = tk.Tk()
+        root.withdraw()
+        with contextlib.suppress(Exception):
+            root.attributes("-topmost", True)
+        start = str(initial_dir) if initial_dir and initial_dir.exists() else str(Path.home())
+        selected = filedialog.askopenfilename(
+            parent=root,
+            title=title,
+            initialdir=start,
+            filetypes=filetypes or [("Media files", "*.mp3 *.mp4 *.mkv *.webm"), ("All files", "*.*")],
         )
         if not selected:
             return None, True

@@ -134,6 +134,7 @@ class MergeOptions:
     preset_key: str = "balanced"
     gap_seconds: float = 0.0
     export_tracklist: bool = True
+    normalize_volume: bool = False
     overwrite_existing: bool = False
     ffmpeg_path: str | None = None
 
@@ -351,8 +352,15 @@ def parse_custom_order(spec: str, count: int) -> list[int]:
     return indices
 
 
-def can_stream_copy(tracks: list[AudioTrack] | tuple[AudioTrack, ...], *, gap_seconds: float = 0.0) -> tuple[bool, str]:
+def can_stream_copy(
+    tracks: list[AudioTrack] | tuple[AudioTrack, ...],
+    *,
+    gap_seconds: float = 0.0,
+    normalize_volume: bool = False,
+) -> tuple[bool, str]:
     """Check whether fast lossless stream-copy concatenation is safe."""
+    if normalize_volume:
+        return False, "volume normalization requires re-encoding"
     if gap_seconds > 0:
         return False, "silence gap requires re-encoding"
     if not tracks:
@@ -490,6 +498,7 @@ def build_ffmpeg_merge_cmd(
     temp_output_path: Path,
     preset: MergePreset,
     use_stream_copy: bool,
+    normalize_volume: bool = False,
 ) -> list[str]:
     """Construct a safe FFmpeg argument list (never uses shell=True)."""
     cmd = [
@@ -512,6 +521,8 @@ def build_ffmpeg_merge_cmd(
         bitrate = f"{preset.bitrate_kbps or 192}k"
         sample_rate = str(preset.sample_rate or 44100)
         channels = str(preset.channels or 2)
+        if normalize_volume:
+            cmd.extend(["-af", "loudnorm=I=-14:TP=-1.5:LRA=11"])
         cmd.extend(
             [
                 "-c:a",
@@ -590,12 +601,17 @@ def merge_mp3_tracks(
 
     token = cancel_token or CancelToken()
     preset = options.preset
-    copy_ok, _ = can_stream_copy(options.tracks, gap_seconds=options.gap_seconds)
+    copy_ok, _ = can_stream_copy(
+        options.tracks,
+        gap_seconds=options.gap_seconds,
+        normalize_volume=options.normalize_volume,
+    )
     use_stream_copy = preset.key == "copy" and copy_ok
     warnings: list[str] = []
     if preset.key == "copy" and not copy_ok:
         preset = get_merge_preset("balanced")
-        warnings.append("Switched to Balanced (192 kbps) re-encoding for compatibility.")
+        reason = "volume normalization" if options.normalize_volume else "compatibility"
+        warnings.append(f"Switched to Balanced (192 kbps) re-encoding for {reason}.")
 
     output_path = options.output_path.resolve(strict=False)
     output_path.parent.mkdir(parents=True, exist_ok=True)
@@ -639,6 +655,7 @@ def merge_mp3_tracks(
                 temp_output_path=temp_out,
                 preset=preset,
                 use_stream_copy=use_stream_copy,
+                normalize_volume=options.normalize_volume,
             )
             factory = popen_factory or subprocess.Popen
             proc = factory(
