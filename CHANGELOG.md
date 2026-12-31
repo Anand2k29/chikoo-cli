@@ -5,6 +5,14 @@ All notable changes to **Chikoo CLI** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.2] - 2026-12-31
+
+### Fixed
+- **Shipped the responsive hero & Sixel stability fixes to PyPI** (the initial `0.3.1` PyPI wheel predated commit `a6b7227`):
+  - Raised the wide 2-column hero + Sixel mascot threshold from `112` → `136` columns so `CHIKOO`, tagline, and capability strip never scramble or wrap on narrower PowerShell windows (`80–135` cols).
+  - Measured actual rendered hero height via `console.render_lines()` so the `180×180` Seed Sprite never overlaps the tagline.
+  - Increased the DA1 Sixel probe timeout (`0.08s → 0.20s`), drained stale launch keystrokes, preserved `ENABLE_PROCESSED_INPUT` (`Ctrl+C`), and guarded raw Sixel writes against resize/pipe `OSError`s.
+
 ## [0.3.1] - 2026-12-31
 
 ### Added

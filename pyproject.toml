@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "chikoo-cli"
-version = "0.3.1"
+version = "0.3.2"
 description = "Download, trim, caption & master media — a modern, animated, keyboard-first terminal CLI with MP3 merging and size estimates."
 readme = "README.md"
 license = "MIT"

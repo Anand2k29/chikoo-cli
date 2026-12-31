@@ -48,7 +48,7 @@ pip install chikoo-cli
 chikoo
 ```
 
-**Upgrade to `v0.3.1`:**
+**Upgrade to `v0.3.2`:**
 ```bash
 pip install --upgrade chikoo-cli
 ```
@@ -59,7 +59,7 @@ py -m chikoo --setup-path
 ```
 
 - **PyPI (latest):** https://pypi.org/project/chikoo-cli/
-- **Release `v0.3.1`:** https://pypi.org/project/chikoo-cli/0.3.1/
+- **Release `v0.3.2`:** https://pypi.org/project/chikoo-cli/0.3.2/
 - **Source & Issues:** https://github.com/Anand2k29/chikoo-cli
 
 <sub>Type a number (`1`–`7`, `C`, `i`, `0`) or navigate with `↑` / `↓`, `Enter`, and `Esc`.</sub>
@@ -75,7 +75,7 @@ py -m chikoo --setup-path
      alt="Animated Chikoo Seed Sprite companion"
      width="180">
 <br>
-<sub><b>Chikoo Seed Sprite</b> · <code>v0.3.1</code></sub>
+<sub><b>Chikoo Seed Sprite</b> · <code>v0.3.2</code></sub>
 </td>
 <td valign="middle">
 
@@ -113,7 +113,7 @@ Chikoo's original mascot lives directly inside your terminal — greeting you be
 > Raw download flags are hard to remember. Desktop GUI apps are bloated and slow. **Chikoo** gives you a single, fast, keyboard-first terminal studio — with honest sizes, visual pickers, safe resumes, and built-in MP3/MP4 tools.
 
 ```text
-╭─  CHIKOO v0.3.1  ────────────────────────────────────────────────────────────────────────────────╮
+╭─  CHIKOO v0.3.2  ────────────────────────────────────────────────────────────────────────────────╮
 │   [Seed Sprite]   CHIKOO                          │ YOUR WORKSPACE                               │
 │                   Download, trim, caption &       │   Save to    ~/Downloads/Chikoo              │
 │                   master media — your terminal.   │   Defaults   1080p · MP4 · 001-              │
