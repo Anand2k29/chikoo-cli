@@ -376,18 +376,73 @@ class ChikooApp:
             self.history_store.delete_job(target_id)
             self.console.print("[chikoo.accent]History entry removed.[/chikoo.accent]")
 
+    def _prompt_update_if_available(self, update_result) -> bool:
+        """Show a clear amber update panel and upgrade on Enter/Y consent.
+
+        Returns True if an upgrade succeeded and the CLI should exit so the user
+        can immediately relaunch the new version.
+        """
+        from rich.panel import Panel
+
+        from chikoo.core.updates import (
+            build_upgrade_command,
+            format_upgrade_command,
+            run_self_upgrade,
+        )
+        from chikoo.ui.prompts import ask_confirm
+
+        cmd = build_upgrade_command()
+        self.console.print(
+            Panel(
+                f"[chikoo.title]Chikoo v{update_result.latest_version}[/chikoo.title] is available "
+                f"(you're on v{update_result.current_version}).\n"
+                f"[chikoo.muted]Command:[/chikoo.muted] [chikoo.accent]{format_upgrade_command(cmd)}[/chikoo.accent]",
+                title="Update Available",
+                border_style="chikoo.warn",
+                padding=(0, 2),
+            )
+        )
+        if not ask_confirm(
+            "Update now? (Press Enter to install, or N to skip)",
+            default=True,
+            use_color=self.use_color,
+        ):
+            self.console.print("[chikoo.muted]Skipped update — continuing with current version.[/chikoo.muted]")
+            return False
+
+        self.console.print("[chikoo.accent]Updating chikoo-cli…[/chikoo.accent]")
+        ok, message = run_self_upgrade(cmd=cmd)
+        if ok:
+            self.console.print(f"[chikoo.title]{message}[/chikoo.title]")
+            return True
+        self.console.print(f"[chikoo.error]{message}[/chikoo.error]")
+        return False
+
     def run(self) -> int:
         """Show clean Option B+C entrance (no technical banner clutter) and run main loop."""
         from chikoo.core.errors import ChikooError, friendly_error_message
+        from chikoo.core.updates import BackgroundUpdateChecker
         from chikoo.platform.os_helpers import is_interactive_terminal
         from chikoo.ui.prompts import BACK, select_menu_with_preview
         from chikoo.ui.splash import LAUNCH_TIPS, show_splash
 
         interactive = is_interactive_terminal()
+        update_checker = BackgroundUpdateChecker() if interactive else None
+        if update_checker is not None:
+            update_checker.start()
+        update_prompted = False
+
         show_splash(self.console, animate=self.animate, use_color=self.use_color, show_tip=not interactive)
         menu_options = _build_main_menu_options()
 
         while True:
+            if update_checker is not None and not update_prompted:
+                upd = update_checker.poll(wait_seconds=0.15)
+                if upd is not None:
+                    update_prompted = True
+                    if upd.status == "update_available" and self._prompt_update_if_available(upd):
+                        return 0
+
             choice = select_menu_with_preview(
                 "What would you like to do?",
                 menu_options,

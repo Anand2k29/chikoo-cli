@@ -3,6 +3,10 @@
 from __future__ import annotations
 
 import json
+import os
+import subprocess
+import sys
+import threading
 import urllib.error
 import urllib.request
 from dataclasses import dataclass
@@ -87,3 +91,86 @@ def check_for_updates(
         latest_version=latest,
         message=f"You're on the latest version (v{current_version}).",
     )
+
+
+def update_check_disabled() -> bool:
+    """Return True if the user opted out of launch update notifications."""
+    return os.environ.get("CHIKOO_NO_UPDATE_CHECK", "").strip().lower() in {"1", "true", "yes"}
+
+
+def build_upgrade_command(python_executable: str | None = None) -> list[str]:
+    """Build a safe subprocess argument list to upgrade the active Python environment."""
+    return [
+        python_executable or sys.executable,
+        "-m",
+        "pip",
+        "install",
+        "--upgrade",
+        "--no-cache-dir",
+        PACKAGE_NAME,
+    ]
+
+
+def format_upgrade_command(cmd: list[str] | None = None) -> str:
+    """Return a friendly readable string representation of the upgrade command."""
+    _ = cmd
+    return f"python -m pip install --upgrade --no-cache-dir {PACKAGE_NAME}"
+
+
+def run_self_upgrade(
+    *,
+    cmd: list[str] | None = None,
+    runner=None,
+) -> tuple[bool, str]:
+    """Run pip upgrade for the active environment safely without a shell string."""
+    exec_cmd = cmd or build_upgrade_command()
+    run_fn = runner or subprocess.run
+    try:
+        proc = run_fn(exec_cmd, check=False)
+    except OSError as exc:
+        return False, f"Could not launch pip ({exc.__class__.__name__}). Run manually: {format_upgrade_command(exec_cmd)}"
+    if proc.returncode == 0:
+        return True, "Upgrade finished! Run `chikoo` again to start the new version."
+    return False, f"pip exited with code {proc.returncode}. Run manually: {format_upgrade_command(exec_cmd)}"
+
+
+class BackgroundUpdateChecker:
+    """Runs one non-blocking daemon check against PyPI during interactive launch."""
+
+    def __init__(
+        self,
+        *,
+        current_version: str = __version__,
+        timeout: float = 2.5,
+        opener=None,
+    ) -> None:
+        self._current_version = current_version
+        self._timeout = timeout
+        self._opener = opener
+        self._done = threading.Event()
+        self._result: UpdateCheckResult | None = None
+        self._thread: threading.Thread | None = None
+
+    def start(self) -> None:
+        if update_check_disabled() or self._thread is not None:
+            self._done.set()
+            return
+
+        def _worker() -> None:
+            try:
+                self._result = check_for_updates(
+                    current_version=self._current_version,
+                    timeout=self._timeout,
+                    opener=self._opener,
+                )
+            finally:
+                self._done.set()
+
+        self._thread = threading.Thread(target=_worker, name="chikoo-update-check", daemon=True)
+        self._thread.start()
+
+    def poll(self, *, wait_seconds: float = 0.0) -> UpdateCheckResult | None:
+        """Return the result if ready (optionally waiting briefly), otherwise None."""
+        if not self._done.is_set() and wait_seconds > 0:
+            self._done.wait(timeout=wait_seconds)
+        return self._result if self._done.is_set() else None

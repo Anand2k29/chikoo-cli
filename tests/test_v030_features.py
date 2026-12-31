@@ -199,3 +199,55 @@ def test_manual_update_checker_and_settings_mascot() -> None:
 def test_mini_size_bar() -> None:
     assert build_mini_bar(None, 100) == ""
     assert build_mini_bar(50, 100, width=10, unicode_ok=False) == "#####-----"
+
+
+def test_background_update_checker_and_self_upgrade(monkeypatch: pytest.MonkeyPatch) -> None:
+    from types import SimpleNamespace
+
+    from chikoo.core.updates import (
+        BackgroundUpdateChecker,
+        build_upgrade_command,
+        run_self_upgrade,
+    )
+
+    cmd = build_upgrade_command("python-test")
+    assert cmd == [
+        "python-test",
+        "-m",
+        "pip",
+        "install",
+        "--upgrade",
+        "--no-cache-dir",
+        "chikoo-cli",
+    ]
+
+    ok, msg = run_self_upgrade(cmd=cmd, runner=lambda c, check=False: SimpleNamespace(returncode=0))
+    assert ok is True and "chikoo" in msg.lower()
+
+    fail, fmsg = run_self_upgrade(cmd=cmd, runner=lambda c, check=False: SimpleNamespace(returncode=2))
+    assert fail is False and "2" in fmsg
+
+    class _FakeResp:
+        def read(self) -> bytes:
+            return json.dumps({"info": {"version": "9.9.9"}}).encode("utf-8")
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args) -> None:
+            return None
+
+    checker = BackgroundUpdateChecker(
+        current_version="0.3.0",
+        opener=lambda _req, timeout=2.5: _FakeResp(),
+    )
+    checker.start()
+    res = checker.poll(wait_seconds=1.0)
+    assert res is not None and res.status == "update_available" and res.latest_version == "9.9.9"
+
+    # Opt-out env skips network thread completely
+    monkeypatch.setenv("CHIKOO_NO_UPDATE_CHECK", "1")
+    skipped = BackgroundUpdateChecker(current_version="0.3.0")
+    skipped.start()
+    assert skipped.poll(wait_seconds=0.1) is None
+
