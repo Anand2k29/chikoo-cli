@@ -5,6 +5,12 @@ All notable changes to **Chikoo CLI** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.1] - 2026-12-31
+
+### Added
+- **Non-blocking launch update notifier + one-key `Enter` upgrade** (`BackgroundUpdateChecker`, `build_upgrade_command`, `run_self_upgrade` in `core/updates.py`). Checks PyPI quietly during splash with zero startup lag; prompts with an amber panel and upgrades the active Python environment on `Enter` / `y` (opt out with `CHIKOO_NO_UPDATE_CHECK=1`).
+- **Clear FFmpeg warning** when selecting Clip Trim without FFmpeg detected.
+
 ## [0.3.0] - 2026-12-31
 
 ### Added

@@ -48,7 +48,7 @@ pip install chikoo-cli
 chikoo
 ```
 
-**Upgrade to `v0.3.0`:**
+**Upgrade to `v0.3.1`:**
 ```bash
 pip install --upgrade chikoo-cli
 ```
@@ -59,7 +59,7 @@ py -m chikoo --setup-path
 ```
 
 - **PyPI (latest):** https://pypi.org/project/chikoo-cli/
-- **Release `v0.3.0`:** https://pypi.org/project/chikoo-cli/0.3.0/
+- **Release `v0.3.1`:** https://pypi.org/project/chikoo-cli/0.3.1/
 - **Source & Issues:** https://github.com/Anand2k29/chikoo-cli
 
 <sub>Type a number (`1`–`7`, `C`, `i`, `0`) or navigate with `↑` / `↓`, `Enter`, and `Esc`.</sub>
@@ -75,7 +75,7 @@ py -m chikoo --setup-path
      alt="Animated Chikoo Seed Sprite companion"
      width="180">
 <br>
-<sub><b>Chikoo Seed Sprite</b> · <code>v0.3.0</code></sub>
+<sub><b>Chikoo Seed Sprite</b> · <code>v0.3.1</code></sub>
 </td>
 <td valign="middle">
 
@@ -216,7 +216,7 @@ chikoo
 > ```
 > It asks for confirmation, adds Python's `Scripts` folder to your **User PATH**, and works in every new terminal. (`pipx install chikoo-cli` also handles `PATH` automatically.)
 
-### Upgrade to `v0.3.0`
+### Upgrade to `v0.3.1`
 
 | Method | Command |
 |---|---|

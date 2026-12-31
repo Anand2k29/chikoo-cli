@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-__version__ = "0.3.0"
+__version__ = "0.3.1"
 APP_NAME = "Chikoo"
 APP_DISPLAY_NAME = "Chikoo CLI"
 PACKAGE_NAME = "chikoo-cli"
